@@ -22,6 +22,7 @@ const at = (x: number) => T0 + ((x - 22) / 74) * SWEEP;
     <strong>{close.build}</strong>
     <span class="key"><i class="me"></i>Kevin</span>
     <span class="key"><i class="agent"></i>agents</span>
+    <span class="oss"><img src="/equip.svg" alt="" width="16" height="16" /><a href={close.oss.href}>{close.oss.name}</a>, {close.oss.text}</span>
   </figcaption>
   <svg viewBox="0 0 100 40.6" role="img" aria-label="One piece of work as a timeline: Kevin decides the scope and sets the architecture, agents build in parallel and test, Kevin reviews and sends back two fixes, agents rework them, Kevin reviews again and ships.">
     <path class="grid" d="M22 2V39.6M40.5 2V39.6M59 2V39.6M77.5 2V39.6M96 2V39.6" />
@@ -42,7 +43,7 @@ const at = (x: number) => T0 + ((x - 22) / 74) * SWEEP;
 
 <style>
   .build {
-    margin: 1.5rem 0 0;
+    margin: 0.75rem 0 0;
     padding: 0.9rem 1rem 0.75rem;
     /* The same lit dark surface as the plates in the stack. */
     background: linear-gradient(155deg, #2b3350, var(--bg) 50%, #121625);
@@ -59,6 +60,8 @@ const at = (x: number) => T0 + ((x - 22) / 74) * SWEEP;
   /* Phones keep the line and drop the drawing, so the stack stays in view above the sheet. */
   @media (max-width: 899px) { .build svg, .build .key { display: none; } .build { padding-bottom: 0.9rem; } }
   .key { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .oss { flex: 1 0 100%; }
+  .oss img { display: inline-block; vertical-align: -0.2em; margin-right: 0.45em; }
   .key i { width: 0.7rem; height: 0.35rem; border-radius: 2px; }
   .me { background: var(--fg); fill: var(--fg); }
   .agent { background: var(--ai); fill: var(--ai); }
