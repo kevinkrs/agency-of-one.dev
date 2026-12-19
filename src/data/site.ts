@@ -12,7 +12,7 @@ export const brand = {
 export const hero = {
   title: 'Products are complex.',
   sub: 'Skip finding out yourself.',
-  who: "I'm Kevin, a product engineer specialising in software architecture and AI engineering. I move products forward, quickly and reliably.",
+  who: "I'm Kevin, a software engineer specialising in architecture and AI engineering. I move products forward, quickly and reliably.",
   cue: 'Scroll to take one apart',
 };
 
