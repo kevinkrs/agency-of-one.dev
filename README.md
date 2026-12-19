@@ -1,6 +1,6 @@
 # agency-of-one.dev
 
-Teaser site for Agency of One, the brand Kevin Kraus sells his freelance product engineering under. Built with [Astro](https://astro.build) (static output), deployed to GitHub Pages.
+Teaser site for Agency of One, the brand Kevin Kraus sells his freelance software engineering under. Built with [Astro](https://astro.build) (static output), deployed to GitHub Pages.
 
 ## Edit content
 All copy is in `src/data/site.ts`.

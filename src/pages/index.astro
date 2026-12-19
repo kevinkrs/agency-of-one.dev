@@ -12,7 +12,7 @@ const links = [
 // One screen of scroll per stop: hero, the layers, the end.
 const stops = layers.length + 2;
 ---
-<Base title="Agency of One: Kevin Kraus, product engineer" description={`${hero.title} ${hero.sub} One product, taken apart layer by layer.`}>
+<Base title="Agency of One: Kevin Kraus, software engineer" description={`${hero.title} ${hero.sub} One product, taken apart layer by layer.`}>
   <main class="flight" data-flight style={`--stops: ${stops}`}>
     <div class="snap" id="top" style="--at: 0"></div>
     {layers.map((l, i) => <div class="snap" id={l.id} style={`--at: ${i + 1}`}></div>)}
