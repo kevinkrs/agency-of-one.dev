@@ -1,21 +1,19 @@
 ---
+import Jobs from './Jobs.astro';
+import { workers } from '../data/site';
 // The small looping drawings beside the cases. At rest (reduced motion) each shows its end state.
 interface Props { art: string }
 const { art } = Astro.props;
-const lanes = [4, 30], after = [70, 96];
 const wave = [12, 36, 68, 32, 84, 52, 24, 60, 40, 16];
 const record = [['hive', '7'], ['queen seen', 'yes'], ['next visit', 'in 9 days']];
 ---
 {art === 'workers' && (
-  <svg data-tone="card" viewBox="0 -22 420 164" role="img" aria-label="Before: workers are stuck while they wait. After: they only start and save jobs, and finish the same work earlier.">
-    <g class="label"><text x="0" y="-8">Before</text><text x="0" y="138">After</text></g>
-    <g class="track">{[...lanes, ...after].map((y) => <rect x="0" y={y} width="420" height="20" rx="3" />)}</g>
-    <g class="time">
-      {lanes.map((y) => <><g class="wait"><rect x="22" y={y} width="166" height="20" /><rect x="232" y={y} width="166" height="20" /></g><g class="busy">{[0, 190, 210, 400].map((x) => <rect x={x} y={y} width="19" height="20" rx="3" />)}</g></>)}
-      {after.map((y) => <g class="busy">{[0, 21, 190, 211].map((x) => <rect x={x} y={y} width="19" height="20" rx="3" />)}</g>)}
-    </g>
-    <path class="now" d="M0 0V120" />
-  </svg>
+  <div class="pair" data-tone="card">
+    <p><b>Before</b> {workers.preview.before}</p>
+    <Jobs loop />
+    <p><b>After</b> {workers.preview.after}</p>
+    <Jobs loop later />
+  </div>
 )}
 {art === 'factory' && (
   <svg data-tone="card" viewBox="0 0 420 120" role="img" aria-label="A tagged ticket goes through a loop of build, review and fix, then to a person.">
@@ -42,13 +40,10 @@ const record = [['hive', '7'], ['queen seen', 'yes'], ['next visit', 'in 9 days'
   .label { fill: var(--muted); }
   .text { fill: var(--fg); text-anchor: middle; }
 
-  /* Workers: one clock runs over both halves, so "After" is visibly done halfway. */
-  .track { fill: #262d45; }
-  .busy { fill: var(--accent); }
-  .wait { fill: var(--warn); opacity: 0.55; }
-  .now { stroke: var(--fg); stroke-width: 1.5; opacity: 0; }
-  @keyframes clock { 0% { clip-path: inset(0 100% 0 0); } 70%, 100% { clip-path: inset(0); } }
-  @keyframes now { 0% { transform: none; opacity: 1; } 70% { transform: translateX(420px); opacity: 1; } 74%, 100% { transform: translateX(420px); opacity: 0; } }
+  .pair { max-width: 420px; }
+  .pair p { margin: 0 0 0.5rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+  .pair p:not(:first-child) { margin-top: 1.4rem; }
+  .pair b { margin-right: 0.3rem; font-weight: 500; color: var(--fg); }
 
   /* Factory: a ticket goes in, twice round the loop, and out to a person. */
   .wire { fill: none; stroke: var(--edge); stroke-width: 1.5; }
@@ -72,8 +67,6 @@ const record = [['hive', '7'], ['queen seen', 'yes'], ['next visit', 'in 9 days'
   @keyframes note { 0%, 32% { opacity: 0; } 38%, 94% { opacity: 1; } 100% { opacity: 0; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    .time { animation: clock 7s linear infinite; }
-    .now { animation: now 7s linear infinite; }
     .ticket { animation: travel 7s linear infinite; }
     .phase { animation: phase 7s linear calc(var(--i) * 0.77s) infinite; }
     .from { animation: from 7s linear infinite; }

@@ -128,7 +128,12 @@ export const workers = {
   title: "The workers weren't slow.", sub: 'They were waiting.', tags: work[0].tags,
   lede: "The platform hands some jobs to another company's paid service, and each answer takes a while. At busy times customers waited in line. More workers is the obvious fix. It would only have bought more waiting.",
   note: "The drawing uses example numbers, not the company's.",
-  key: { work: 'worker is busy', wait: 'worker is stuck waiting for the answer', out: 'the other company is doing the job' },
+  preview: { before: 'the worker waits for every answer.', after: 'it starts the next job and comes back.' },
+  alt: {
+    before: 'One worker, three jobs. It starts job A, waits for the answer, saves it, and only then starts job B, then job C.',
+    after: 'One worker, three jobs. It starts A, B and C right after each other, then comes back to each one when its answer is in.',
+  },
+  key: { worker: 'the worker', busy: 'it starts or saves a job', stuck: 'it waits and can do nothing else', out: 'the answer is on its way, the worker is free' },
   how: { title: 'Start now, collect later', text: 'A worker used to start a job and stay with it until the answer came. Now it starts the job, writes down a receipt and takes the next one. A short check comes back later with the receipt and collects the result.' },
   no: 'I turned down',
   decisions: [

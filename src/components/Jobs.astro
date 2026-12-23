@@ -1,0 +1,61 @@
+---
+// One row per job, and one worker (the white dot) that moves between them. `later`: it leaves a
+// started job and comes back for the answer. `loop`: small and repeating, for the preview.
+import { workers } from '../data/site';
+import { SAVE, START, timeline } from '../scripts/workers';
+interface Props { later?: boolean; loop?: boolean }
+const { later = false, loop = false } = Astro.props;
+
+const AXIS = timeline(false).end, RUN = 0.8; // both versions share one clock, which runs for 80 % of the animation
+const { jobs, end } = timeline(later);
+const pct = (t: number) => `${((t / AXIS) * 100).toFixed(2)}%`;
+
+// Where the worker is: the row of each task it does, in order of time.
+const tasks = jobs.flatMap((j, row) => [{ t: j.start, row }, { t: j.save, row }]).sort((a, b) => a.t - b.t);
+const HOP = 0.5; // seconds the dot takes to change rows
+const at = (t: number, row: number, more = '') => `${((t / AXIS) * RUN * 100).toFixed(2)}% { left: ${pct(t)}; top: calc(${row} * var(--pitch)); ${more}}`;
+const name = later ? 'worker-later' : 'worker-waits';
+const path = tasks.flatMap(({ t, row }, i) => (i && tasks[i - 1].row !== row ? [at(t - HOP, tasks[i - 1].row), at(t, row)] : [at(t, row)]));
+const css = `@keyframes ${name} { ${path.join(' ')} ${at(end, tasks[tasks.length - 1].row, 'opacity: 1; ')} ${(((end + 0.6) / AXIS) * RUN * 100).toFixed(2)}%, 100% { left: ${pct(end)}; top: calc(${tasks[tasks.length - 1].row} * var(--pitch)); opacity: 0; } }`;
+---
+<div class:list={['jobs', { loop }]} role="img" aria-label={later ? workers.alt.after : workers.alt.before}>
+  <div class="names">{jobs.map((_, i) => <span>Job {'ABC'[i]}</span>)}</div>
+  <div class="field">
+    <div class="rows">
+      {jobs.map((j) => (
+        <div class="row">
+          <i class="busy" style={`left: ${pct(j.start)}; width: ${pct(START)}`}><b>start</b></i>
+          <i class={later ? 'out' : 'stuck'} style={`left: ${pct(j.start + START)}; width: ${pct(j.save - j.start - START)}`}><b>{later ? 'answer on its way' : 'worker waits'}</b></i>
+          <i class="busy" style={`left: ${pct(j.save)}; width: ${pct(SAVE)}`}><b>save</b></i>
+        </div>
+      ))}
+    </div>
+    <span class="worker" style={`animation-name: ${name}`}></span>
+  </div>
+</div>
+<style is:inline set:html={css}></style>
+
+<style>
+  .jobs { --h: 34px; --pitch: 42px; --time: 10s; display: grid; grid-template-columns: 3.6rem 1fr; font-size: 0.875rem; color: var(--muted); container-type: inline-size; }
+  .jobs.loop { --h: 18px; --pitch: 23px; --time: 9s; grid-template-columns: 3rem 1fr; font-size: 0.75rem; }
+  .names, .rows { display: grid; gap: calc(var(--pitch) - var(--h)); }
+  .names span { height: var(--h); line-height: var(--h); }
+  .field { position: relative; min-width: 0; }
+  .row { position: relative; height: var(--h); border-radius: 4px; background: rgb(255 255 255 / 0.05); }
+  .row i { position: absolute; inset-block: 0; display: grid; place-items: center; border-radius: 4px; font-style: normal; white-space: nowrap; overflow: hidden; }
+  .row b { display: none; font-weight: 500; font-size: 0.8125rem; }
+  .busy { background: var(--accent); color: var(--on-accent); }
+  .stuck { background: color-mix(in srgb, var(--warn) 32%, transparent); color: var(--warn); }
+  .out::before { content: ''; position: absolute; inset: 50% 4px auto; border-top: 2px dashed var(--edge); }
+  .out b { position: relative; padding-inline: 0.5rem; background: #1f2639; }
+  @container (min-width: 640px) { .jobs:not(.loop) .row b { display: block; } }
+
+  .worker { position: absolute; width: 14px; height: 14px; margin: calc(var(--h) / 2 - 7px) 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgb(6 7 12 / 0.75); opacity: 0; }
+  .loop .worker { width: 10px; height: 10px; margin: calc(var(--h) / 2 - 5px) 0 0 -5px; box-shadow: 0 0 0 2px rgb(6 7 12 / 0.75); }
+  @keyframes clock { from { clip-path: inset(0 100% 0 0); } 80%, to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .rows { animation: clock var(--time) linear; }
+    .worker { animation: var(--time) linear; opacity: 1; animation-fill-mode: both; }
+    .loop .rows, .loop .worker { animation-iteration-count: infinite; }
+  }
+</style>

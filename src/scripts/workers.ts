@@ -1,29 +1,18 @@
-// The example behind the drawing on /work/waiting-workers/: 12 jobs, 4 workers. Starting a job takes
-// 1 s, the other company needs 8 s, saving the result takes 1 s.
-export const JOBS = 12, WORKERS = 4;
-const START = 1, WAIT = 8, SAVE = 1;
-export type Bar = { worker: number; start: number; length: number; kind: 'work' | 'wait' };
+// The example behind the drawing of the waiting worker: one worker, three jobs. Starting a job takes
+// 2 s, the answer needs 6 s, saving it takes 2 s.
+export const JOBS = 3;
+export const START = 2, WAIT = 6, SAVE = 2;
+export type Job = { start: number; answer: number; save: number };
 
-export function simulate(collectLater: boolean) {
-  const free = Array<number>(WORKERS).fill(0), bars: Bar[] = [], outside: { start: number; length: number }[] = [];
-  // The worker that can start soonest, not before `from`.
-  const take = (from: number) => {
-    const worker = free.reduce((best, f, i) => (Math.max(f, from) < Math.max(free[best], from) ? i : best), 0);
-    return { worker, start: Math.max(free[worker], from) };
-  };
-  const ready: number[] = [];
+export function timeline(collectLater: boolean) {
+  const jobs: Job[] = [];
+  let free = 0; // when the worker can do something next
   for (let j = 0; j < JOBS; j++) {
-    const { worker, start } = take(0), sent = start + START, done = sent + WAIT;
-    bars.push({ worker, start, length: START, kind: 'work' });
-    outside.push({ start: sent, length: WAIT });
-    if (collectLater) { free[worker] = sent; ready.push(done); continue; }
-    bars.push({ worker, start: sent, length: WAIT, kind: 'wait' }, { worker, start: done, length: SAVE, kind: 'work' });
-    free[worker] = done + SAVE;
+    const start = free, answer = start + START + WAIT;
+    jobs.push({ start, answer, save: answer });
+    free = collectLater ? start + START : answer + SAVE;
   }
-  for (const r of ready) {
-    const { worker, start } = take(r);
-    bars.push({ worker, start, length: SAVE, kind: 'work' });
-    free[worker] = start + SAVE;
-  }
-  return { bars, outside, end: Math.max(...free), stuck: bars.filter((b) => b.kind === 'wait').reduce((sum, b) => sum + b.length, 0) };
+  // Collecting later: back to each job once its answer is in.
+  if (collectLater) for (const job of jobs) { job.save = Math.max(free, job.answer); free = job.save + SAVE; }
+  return { jobs, end: free, stuck: collectLater ? 0 : JOBS * WAIT };
 }

@@ -1,19 +1,20 @@
 import { expect, test } from 'bun:test';
-import { JOBS, simulate } from './workers';
+import { JOBS, SAVE, START, timeline } from './workers';
 
-test('waiting workers need 30 seconds and are stuck for 96 of them in total', () => {
-  expect(simulate(false)).toMatchObject({ end: 30, stuck: 96 });
+test('waiting for each answer takes 30 seconds, 18 of them stuck', () => {
+  expect(timeline(false)).toMatchObject({ end: 30, stuck: 18 });
 });
 
-test('collecting later finishes the same jobs in 12 seconds with nobody stuck', () => {
-  const r = simulate(true);
-  expect(r).toMatchObject({ end: 12, stuck: 0 });
-  expect(r.outside.length).toBe(JOBS);
+test('collecting later finishes the same jobs in 14 seconds with nobody stuck', () => {
+  expect(timeline(true)).toMatchObject({ end: 14, stuck: 0 });
 });
 
-test('no worker does two things at once', () => {
+test('the worker does one thing at a time and never saves before the answer is in', () => {
   for (const later of [false, true]) {
-    const { bars } = simulate(later);
-    for (const a of bars) for (const b of bars) if (a !== b && a.worker === b.worker) expect(a.start + a.length <= b.start || b.start + b.length <= a.start).toBe(true);
+    const { jobs } = timeline(later);
+    const tasks = jobs.flatMap((j) => [[j.start, j.start + START], [j.save, j.save + SAVE]]).sort((a, b) => a[0] - b[0]);
+    expect(tasks.length).toBe(JOBS * 2);
+    for (let i = 1; i < tasks.length; i++) expect(tasks[i][0]).toBeGreaterThanOrEqual(tasks[i - 1][1]);
+    for (const j of jobs) expect(j.save).toBeGreaterThanOrEqual(j.answer);
   }
 });
