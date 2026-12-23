@@ -51,10 +51,156 @@ export const layers = [
   },
 ];
 
+// The last stop of the flight: how one person covers all of these layers.
+export const build = {
+  title: 'Experience decides. Agents execute.',
+  text: 'I set the scope and the architecture, and I review. Agents do the building in between.',
+  cue: 'Scroll on: how much of this do you need?',
+  // The open source tool that works the way the timeline shows.
+  oss: { name: 'Equip', href: 'https://github.com/kevinkrs/equip', text: 'my open source tool for this.' },
+};
+
 export const close = {
   title: 'Building with AI? I\u00a0make it hold up.', // \u00a0: keeps "I" off the end of a line
   text: "A prototype that won't scale, a system that got hard to change, no clear idea where AI fits: that's when people call me. I shipped enterprise\u2011level agentic pipelines at BCG and co\u2011founded HIVESOUND, a voice assistant for 1,000+ beekeepers. Reach out and skip the mistakes I've already made.",
-  build: 'Experience decides. Agents execute.', // heading of the build timeline under the text
-  // The open source tool that works the way the timeline shows.
-  oss: { name: 'Equip', href: 'https://github.com/kevinkrs/equip', text: 'my open source tool for this.' },
+};
+
+// One product at three sizes. Drawn by src/components/Sizes.astro.
+export const sizes = {
+  title: 'Now build only what you need',
+  text: 'You just saw everything a product can have. Most need far less at the start. Here is one product, a shop with an AI assistant, at three sizes.',
+  unit: 'Users',
+  skipTitle: 'Left out on purpose',
+  instead: 'Instead of',
+  change: "I'd change this when",
+};
+// `pick` is the part that is explained first.
+export const stages = [
+  { users: '100', pick: 'app', lead: 'One app, one database.', body: 'Cheap to run and quick to change. At this size you are still finding out what people want, so speed of change matters most.', skip: ['a queue', 'a cache server', 'a second server', 'microservices', 'Kubernetes'] },
+  { users: '10,000', pick: 'queue', lead: 'Now an outage costs you money.', body: 'So everything the checkout needs exists twice, slow AI work moves out of its way, and both copies of the app share one cache.', skip: ['a separate queue system', 'read copies', 'microservices', 'a second region'] },
+  { users: '1 million', pick: 'gateway', lead: 'Now every part has its own limit.', body: 'Each addition removes one bottleneck that was measured first. The app is still one codebase.', skip: ['microservices', 'a second region', 'splitting the database', 'training your own model'] },
+];
+// x, y, w: place in the drawing. s: the size (1 to 3) a part first appears at. t: what it does,
+// a: the option not taken, b: what would change the decision. A list holds one entry per size.
+type Why = { t: string; a: string; b: string };
+export type Part = { id: string; x: number; y: number; w: number; s: number; full?: boolean; name: string; sub: string[]; d: Why | (Why | null)[] };
+export const parts: Part[] = [
+  { id: 'user', x: 8, y: 214, w: 112, s: 1, name: 'Customers', sub: ['browser'], d: { t: 'The number of users is a rough guide.', a: 'more precise planning up front', b: 'What really decides is requests per second, how much data there is, and what an hour of downtime costs you.' } },
+  { id: 'edge', x: 152, y: 214, w: 122, s: 2, name: 'Entry point', sub: ['', 'CDN, balancer', 'CDN, balancer'], d: { t: 'Serves images and scripts close to the visitor, and sends requests only to healthy servers.', a: 'one server with a public address', b: 'You sell in one city and can live with a short outage.' } },
+  { id: 'app', x: 306, y: 214, w: 128, s: 1, name: 'App', sub: ['pages, API, login', 'zone a', 'zone a'], d: { t: 'One codebase, one deployment, with clear modules inside.', a: 'microservices, which add network calls and deployments before they solve anything', b: 'Several teams block each other when they release.' } },
+  { id: 'app2', x: 306, y: 138, w: 128, s: 2, name: 'App', sub: ['', 'zone b', 'zone b'], d: { t: 'The same app a second time, in another data centre. One can fail or be updated unnoticed.', a: 'one bigger server', b: 'Sessions live in one server\'s memory. Those have to move to the database first.' } },
+  { id: 'app3', x: 306, y: 62, w: 128, s: 3, name: 'App', sub: ['', '', 'more on demand'], d: { t: 'More copies start when load rises and stop when it falls.', a: 'paying for peak load all year', b: 'Load is flat. Then a fixed number is cheaper and simpler.' } },
+  { id: 'pool', x: 472, y: 214, w: 104, s: 3, name: 'Pooler', sub: ['', '', 'connections'], d: { t: 'Many app copies share a few database connections, so scaling the app does not choke the database.', a: 'raising the connection limit, which costs memory for every connection', b: 'The number of app copies stays small.' } },
+  { id: 'cache', x: 612, y: 138, w: 140, s: 1, name: 'Cache', sub: ['in app memory', 'shared', 'shared, runs twice'], d: [{ t: 'The app remembers product lists for a minute, so the same question does not reach the database every time.', a: 'a cache server, which is one more thing to run for 100 people', b: 'A second copy of the app starts. Two separate memories could show two different prices.' }, { t: 'Both copies of the app read product data from one place. Checkout always takes the price from the database. If the cache fails, pages get slower but the shop stays open.', a: 'a memory inside each copy, where the two drift apart', b: 'Better database indexes already make the pages fast enough. I check that first.' }, { t: 'Most product views never reach the database. The cache runs twice, because losing it would send all of that traffic to the database at once.', a: 'one cache server, whose failure could take the database down with it', b: 'Few requests find their answer in the cache. Then it adds cost and stale data for little relief.' }] },
+  { id: 'db', x: 612, y: 214, w: 140, s: 1, name: 'Database', sub: ['Postgres, backups', 'Postgres, zone a', 'Postgres, writes'], d: { t: 'Orders, users and AI search in one Postgres, with a backup that has been restored once as a test.', a: 'a separate vector database, which has to be kept in sync', b: 'Vector search gets slow at your real data size, measured.' } },
+  { id: 'standby', x: 612, y: 290, w: 140, s: 2, name: 'Standby', sub: ['', 'zone b', 'zone b'], d: { t: 'A live copy that takes over when the main database fails.', a: 'restoring from backup, which can take hours', b: 'Hours of downtime are acceptable to you. Then backups are enough.' } },
+  { id: 'replica', x: 612, y: 366, w: 140, s: 3, name: 'Read copies', sub: ['', '', 'search, reports'], d: { t: 'Heavy reading moves off the main database. These copies lag slightly, so checkout never reads from them.', a: 'splitting the database, which is hard to undo', b: 'Writes become the limit, not reads.' } },
+  { id: 'queue', x: 306, y: 324, w: 128, s: 2, name: 'Queue', sub: ['', 'table in Postgres', 'own system'], d: [null, { t: 'An AI answer takes seconds. It waits here, so nobody\'s checkout waits with it.', a: 'a separate queue system. A table in Postgres does the job and is one thing less to run', b: 'The queue\'s traffic starts to slow down the shop\'s own queries.' }, { t: 'Background work now has its own system, so a flood of jobs cannot slow down orders.', a: 'keeping it in Postgres, where jobs and orders now compete', b: 'Job volume drops, or one database handles both again.' }] },
+  { id: 'worker', x: 472, y: 324, w: 104, s: 2, name: 'Workers', sub: ['', 'AI, email', 'urgent first'], d: { t: 'Take jobs from the queue and retry failures. Every job is safe to run twice.', a: 'doing the work inside the request, where a closed tab loses it', b: 'Answers must stream live to the screen. Then the app calls the model directly.' } },
+  { id: 'gateway', x: 472, y: 440, w: 104, s: 3, name: 'AI gateway', sub: ['', '', 'limits, fallback'], d: { t: 'One door to all AI models: spending limits per customer, and a second provider when the first is down.', a: 'provider calls spread over the code', b: 'You use one model in one place. Then a small module is enough.' } },
+  { id: 'model', x: 612, y: 440, w: 140, s: 1, name: 'AI model', sub: ['rented, with timeout', 'rented', 'two providers'], d: { t: 'Rented by use. Test cases check the quality, so changing the model is a decision and not a gamble.', a: 'hosting your own model, which needs costly hardware and someone to run it', b: 'Data must not leave your systems, or steady volume makes renting dearer.' } },
+  { id: 'obs', x: 8, y: 440, w: 266, s: 1, full: true, name: 'Monitoring', sub: ['errors reach your inbox', 'one trace per request', 'alerts before customers notice'], d: { t: 'Present at every size. Without it, each next step is a guess.', a: 'adding it after the first outage', b: 'Nothing. I would only change how much of it you pay for.' } },
+];
+
+export const workTitle = 'From real systems';
+export const workText = 'One decision, one process and one product.';
+// Clients stay anonymous. `art` names the drawing in src/components/CaseArt.astro.
+export const work = [
+  {
+    art: 'workers', tags: ['Legaltech', 'Small company', 'Owned end to end'], title: "The workers weren't slow. They were waiting.",
+    text: ["The platform depended on another company's slow, paid service, and customers queued behind it. More workers is the obvious fix. It would only have bought more waiting."],
+    link: { label: 'Read the decision', href: '/work/waiting-workers/' },
+  },
+  {
+    art: 'factory', tags: ['Enterprise', 'Medical', 'Agentic engineering'], title: 'The agents write the code. The process earns the trust.',
+    text: ['A software factory: tag a ticket, and AI agents build it, test it and open the pull request. I set it up for a team in India and led three workshops.'],
+    link: { label: 'Follow a ticket', href: '/work/software-factory/' },
+  },
+  {
+    art: 'voice', tags: ['Startup', 'Co-founder', 'Voice AI'], title: 'Taking notes with gloves on',
+    text: [
+      "Beekeepers can't type at the hive. At HIVESOUND, a voice assistant turns what they say into structured records. 1,000+ beekeepers use it.",
+      'I built the assistant with LangGraph, added a chat that answers from a knowledge base (RAG with hybrid retrieval), and connected more tools over MCP. It runs on GCP.',
+    ],
+    link: { label: 'Visit HIVESOUND', href: 'https://hivesound.ai' },
+  },
+];
+
+export const workers = {
+  title: "The workers weren't slow.", sub: 'They were waiting.', tags: work[0].tags,
+  lede: "The platform hands some jobs to another company's paid service, and each answer takes a while. At busy times customers waited in line. More workers is the obvious fix. It would only have bought more waiting.",
+  note: "The drawing uses example numbers, not the company's.",
+  key: { work: 'worker is busy', wait: 'worker is stuck waiting for the answer', out: 'the other company is doing the job' },
+  how: { title: 'Start now, collect later', text: 'A worker used to start a job and stay with it until the answer came. Now it starts the job, writes down a receipt and takes the next one. A short check comes back later with the receipt and collects the result.' },
+  no: 'I turned down',
+  decisions: [
+    { t: "Let the worker go", d: "The job number is stored in the database the moment the job starts. Nobody has to stand next to it.", no: "More workers. Each one would wait just as long, and the outside service has its own limit.", change: "The service answers in under a second. Then waiting is simpler than collecting." },
+    { t: "Ask, instead of being called", d: "A scheduled check asks \"is it done?\" every few seconds, then less often.", no: "A webhook as the only way back. It opens a public address that needs protecting, and a missed call loses the result.", change: "Seconds matter. Then a webhook makes it faster, and the check stays as the safety net." },
+    { t: "Never buy the same thing twice", d: "Every start costs money. If it's unclear whether a job went through, the system looks it up or asks a person. It does not start again by itself.", no: "Automatic retries on every error. Right for free calls, expensive for paid ones.", change: "The service accepts an idempotency key, so a repeated start is not charged again." },
+    { t: "Ship it switched off", d: "The new path went live behind a setting, next to the old one. Going back takes one change, not a new release.", no: "Replacing the old path in one go, on the part of the system that spends money.", change: "The new path has proven itself. Then the old one gets deleted, because two paths cost upkeep." },
+  ],
+  failTitle: 'When something breaks',
+  fails: [
+    { t: "The server crashes during a check", d: "The next check is scheduled before the current one starts working, so the chain never ends early." },
+    { t: "The result arrives twice", d: "Each check carries a number. An outdated one is turned away, and the result is saved once." },
+    { t: "The service never finishes", d: "After a fixed time the job is cancelled, its cost is recorded and it's marked for a person to look at." },
+  ],
+  take: 'Before you pay for more capacity, find out what the capacity you have is doing.',
+};
+
+const feature = 'Remember the last used filter';
+export const factory = {
+  title: 'The agents write the code.', sub: 'The process earns the trust.', tags: [...work[1].tags, 'Azure DevOps'],
+  lede: 'I built a software factory around a Windows app used by clinicians. A team tags a ticket, and AI agents build it, test it and open the pull request. The result was faster delivery, with people in charge of every decision that matters.',
+  note: 'The ticket and its comments below are examples I wrote for this page.',
+  demo: 'Follow a ticket',
+  situations: ['Works', 'Gets stuck', 'Fails at night'],
+  // One list per situation: who, what happens, then the ticket at that moment: title, tag, status,
+  // who comments, the comment, and whether a screenshot is attached.
+  steps: [
+  [
+    ['Developer', 'Marks the ticket as ready', feature, 'agent:ready', 'Waiting for the agent', 'Developer', 'The filter should still be set when the app is opened again.'],
+    ['Agent', 'Builds, reviews its own work and fixes it, in a loop', feature, 'agent:ready', 'Agent is working', 'Agent', 'Started. Plan: save the filter per user, then restore it when the list opens.'],
+    ['Agent', 'Clicks through the real interface on a virtual machine', feature, 'agent:ready', 'Agent is testing the interface', 'Agent', 'The filter is still set after a restart. Screenshots attached.', true],
+    ['Agent', 'Opens the pull request and explains its decisions', feature, 'agent:ready', 'Ready for review', 'Agent', 'Pull request opened. Decision: the filter is saved per user, not per computer. Possible blocker: none found.'],
+    ['Developer', 'Reviews it. For changes, sets the ticket back to ready', feature, 'agent:ready', 'Back with the agent', 'Developer', 'Left two comments on the pull request. Please fix both.'],
+    ['QA', 'Meanwhile, asks for test cases and approves them', feature, 'agent:test-case-design', 'Test cases ready for QA', 'Agent', 'Four test cases attached. Approve them, or comment and I will revise them.'],
+    ['Agent', 'Turns the approved cases into tests and runs them', feature, 'agent:test-case-design', 'Testing on the Windows machine', 'Agent', 'All four tests pass in the packaged app.'],
+    ['Pipeline', 'Merges. The new tests join the nightly run', feature, 'none', 'Done', 'Agent', 'Merged. The four new tests run every night from now on.'],
+  ],
+  [
+    ['Agent', 'A service doesn\'t answer for a moment. It tries again', feature, 'agent:ready', 'Agent is trying again', 'Agent', 'The connection dropped. Trying again.'],
+    ['Agent', 'An error stays. It writes the reason into the ticket', feature, 'agent:ready', 'Human required', 'Agent', 'I stopped. The build fails because a package can\'t be downloaded: access denied. The log is attached.'],
+    ['Developer', 'Picks it up, fixes the cause, sets it back to ready', feature, 'agent:ready', 'Back with the agent', 'Developer', 'Access is fixed. Please go on.'],
+    ['Agent', 'Finds a question that the ticket doesn\'t answer', feature, 'agent:ready', 'Human required', 'Agent', 'I stopped. Two people can share one computer. Should each keep their own filter? I need your decision to go on.'],
+    ['Developer', 'Answers in the ticket and sets it back to ready', feature, 'agent:ready', 'Back with the agent', 'Developer', 'Yes, one filter per person.'],
+    ['Pipeline', 'An end-to-end test fails, so nothing is merged', feature, 'agent:test-case-design', 'Human required', 'Agent', '3 of 4 tests pass. Failed: "filter after an update". Likely cause: the update clears the settings. Suggested fix: move the setting before the update runs.'],
+    ['Developer', 'Agrees with the fix, or picks another one', feature, 'agent:ready', 'Back with the agent', 'Developer', 'Agreed, go ahead with that fix.'],
+  ],
+  [
+    ['Pipeline', 'The full suite runs for about 14 hours and finds failures', 'Nightly run', 'none', 'Failed', 'Pipeline', '2 tests failed.'],
+    ['Agent', 'Sorts them: has the interface changed, or is it a real bug?', 'Nightly run: 2 failures', 'none', 'Agent is sorting', 'Agent', 'One test looks for a button by its old name. The other shows a real error when saving.'],
+    ['Agent', 'Files both kinds as tickets under one parent ticket', 'Nightly run: 2 failures', 'none', 'Ready for QA', 'Agent', 'Test needs an update: 1 ticket. Possible bug: 1 ticket. Logs are attached to both.'],
+    ['QA', 'Checks the sorting. Outdated tests go back to the agent', 'Update the test for the save button', 'agent:ready', 'Waiting for the agent', 'QA', 'Correct, the button was renamed. Please update the test.'],
+    ['QA', 'Hands real bugs to the developers', 'Error when saving', 'none', 'With the dev team', 'QA', 'Confirmed as a real bug.'],
+    ['Developer', 'Adds what is missing, then starts the same loop', 'Error when saving', 'agent:ready', 'Waiting for the agent', 'Developer', 'Added the steps to reproduce it.'],
+  ],
+  ] as [string, string, string, string, string, string, string, boolean?][][],
+  builtTitle: "How it's built",
+  built: [
+    { t: 'Start', d: 'A tag in Azure DevOps fires a webhook, which starts a workflow. A shell script reads the ticket type and the tag, then runs the matching phase: development, test design or debugging.' },
+    { t: 'Work', d: 'The agent builds, reviews and fixes in a loop, then checks the real interface with Playwright on a virtual machine.' },
+    { t: 'When a run fails', d: 'Errors that pass by themselves are retried. Anything else stops the run, and the reason is written into the ticket, so a developer can pick it up.' },
+    { t: 'Safety net', d: 'Every new end-to-end test joins the nightly run of the full suite, which takes about 14 hours.' },
+  ],
+  trustTitle: 'What made people trust it',
+  trustText: "Developers don't hand over work to something they can't see into. So most of the effort went into the process around the agents.",
+  trust: [
+    { t: 'Three workshops with the team', d: 'The pipeline was set up for a team in India. I led the workshops for the people who would hand their tickets to the agents.' },
+    { t: 'No new tool to learn', d: 'The team already worked in Azure DevOps. A tag starts the agent, a comment brings the answer, and setting the ticket back to agent:ready asks for another round.' },
+    { t: 'You always know where it stands', d: 'The ticket shows what the agent is doing, what it decided and what might block it. The logs show the rest. UI changes come with screenshots.' },
+    { t: 'It says when it needs you', d: "When the agent can't go on, it stops and hands over with a clear question." },
+    { t: 'Some rules are not up to the agent', d: 'How and when tests run is fixed. A pull request is merged only after its end-to-end tests pass on a machine set up to run the app.' },
+  ],
+  take: 'An agent that writes code is quick to set up. One that a team hands its tickets to takes a process.',
 };

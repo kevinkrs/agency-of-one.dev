@@ -31,7 +31,8 @@ One person has been through the whole cycle (idea, prototype, product in product
 
 ## Capabilities and Constraints
 
-- Single page. The visitor scrolls, and the scroll flies through one product layer by layer: interface, auth, server, ML models, cloud, and insights (events and tracing).
+- The home page starts with a flight: the visitor scrolls through one product layer by layer: interface, auth, server, ML models, cloud, and insights (events and tracing). After it, the same product is drawn at three sizes (100, 10,000 and 1 million users), followed by short previews of real systems.
+- Detailed cases get their own page under /work/. Clients stay anonymous unless Kevin says otherwise. (Decided by Kevin on 2026-12-23.)
 - English only.
 - Ends with a call to action: mailto to kevin@agency-of-one.dev, a LinkedIn link, and a link to kevinkrs.com as CV/Vita.
 - No contact form, no booking link, no backend.
@@ -46,11 +47,12 @@ One person has been through the whole cycle (idea, prototype, product in product
 ## Evidence on Hand
 
 - Kevin's career and projects, from ~/Projects/kevinkrs.com/src/data/site.ts: BCG Platinion (AI Architect), HIVESOUND (Co-Founder & AI Lead, 1,000+ beekeepers), UKE, PLANIT//PRIMA, Celver AG; M.Sc. Information Systems (Hamburg), Yonsei, KIT.
-- No logo, photo, testimonials, case studies or pricing supplied. None may be invented.
+- Two anonymous cases, supplied by Kevin: slow outside jobs at a small legaltech company, and an agentic software factory at a medical enterprise. No figures beyond the 14 hour test run.
+- No logo, photo, testimonials or pricing supplied. None may be invented.
 
 ## Product Principles
 
 1. Show the complexity, don't describe it. The flow is the argument.
 2. Technically honest: every mechanism shown must be one a CTO would recognise as correct.
 3. A teaser, not a brochure: little text, one path, one action at the end.
-4. Evidence stays on kevinkrs.com; this site earns the click to it.
+4. The CV stays on kevinkrs.com. This site shows how Kevin decides, on a few real systems: core message for everyone, details for CTOs.

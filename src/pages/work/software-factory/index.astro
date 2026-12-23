@@ -1,0 +1,74 @@
+---
+// Every step is a radio button with its ticket beside it, shown in CSS, so it works without a script.
+import Case from '../../../layouts/Case.astro';
+import { factory as page } from '../../../data/site';
+---
+<Case page={page}>
+  <figure class="lab lit" data-tone="card">
+    <header>
+      <h2>{page.demo}</h2>
+      <fieldset class="seg"><legend>Situation</legend>
+        {page.situations.map((s, i) => <label><input type="radio" name="situation" value={i} checked={i === 0} /><span>{s}</span></label>)}
+      </fieldset>
+    </header>
+    {page.steps.map((steps, n) => (
+      <fieldset class={`flow f${n}`}>
+        <legend class="sr">{`Steps: ${page.situations[n]}`}</legend>
+        {steps.map(([who, what, title, tag, status, by, comment, shot], i) => (
+          <div class="item">
+            <label class="step"><input type="radio" name={`step-${n}`} checked={i === 0} /><span class:list={['who', { agent: who === 'Agent' }]}>{who}</span><span>{what}</span></label>
+            <div class="ticket">
+              <h3>{title}</h3>
+              <dl><dt>Tag</dt><dd>{tag}</dd><dt>Status</dt><dd>{status}</dd></dl>
+              <div class="said"><b>{by}</b>{comment}</div>
+              {shot && (
+                <svg viewBox="0 0 340 104" role="img" aria-label="Screenshots before and after: the filter stays selected."><g font-size="12" fill="#a3abc0"><text x="0" y="12">Before</text><text x="176" y="12">After</text></g><g fill="#1f2740" stroke="#5e6a92"><rect x=".5" y="20.5" width="163" height="83" rx="5"/><rect x="176.5" y="20.5" width="163" height="83" rx="5"/></g><g fill="#4d556b"><rect x="12" y="32" width="46" height="14" rx="7"/><rect x="64" y="32" width="46" height="14" rx="7"/><rect x="188" y="32" width="46" height="14" rx="7"/><path d="M12 58h140v6H12zM12 72h140v6H12zM12 86h140v6H12zM188 58h140v6H188zM188 72h140v6H188z"/></g><rect x="240" y="32" width="46" height="14" rx="7" fill="#6f8cff"/></svg>
+              )}
+            </div>
+          </div>
+        ))}
+      </fieldset>
+    ))}
+  </figure>
+
+  <section>
+    <h2>{page.builtTitle}</h2>
+    <dl class="fail two">{page.built.map((b) => <div><dt>{b.t}</dt><dd>{b.d}</dd></div>)}</dl>
+  </section>
+
+  <section>
+    <h2>{page.trustTitle}</h2>
+    <p>{page.trustText}</p>
+    <div class="dec">{page.trust.map((t) => <article><h3>{t.t}</h3><p>{t.d}</p></article>)}</div>
+  </section>
+</Case>
+
+<style>
+  .lab:has([name='situation'][value='0']:checked) .flow:not(.f0),
+  .lab:has([name='situation'][value='1']:checked) .flow:not(.f1),
+  .lab:has([name='situation'][value='2']:checked) .flow:not(.f2) { display: none; }
+  .flow { position: relative; margin: 1.5rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .step { position: relative; display: grid; grid-template-columns: 6.75rem 1fr; gap: 0.75rem; padding: 0.7rem 0.75rem; line-height: 1.4; border-top: 1px solid var(--rule); cursor: pointer; }
+  .step input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .step:hover { background: rgb(255 255 255 / 0.05); }
+  .step:has(:checked) { background: #2d3a72; border-color: transparent; border-radius: 6px; }
+  .step:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .who { font-size: 0.875rem; line-height: 1.7; color: var(--muted); }
+  .who.agent { color: var(--ai); }
+  .step:has(:checked) .who { color: #dfe4f7; }
+  .item:not(:has(:checked)) .ticket { display: none; }
+  .ticket { margin: 0.5rem 0 1rem; padding: 1rem; border: 1px solid var(--edge); border-radius: 8px; background: #121625; }
+  .ticket h3 { font-size: 1.0625rem; line-height: 1.4; }
+  .ticket dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.35rem 0.75rem; margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.5; }
+  .ticket dt { font-weight: 400; color: var(--muted); }
+  .ticket dd { color: var(--fg); }
+  .said { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.55; }
+  .said b { display: block; font-weight: 500; }
+  .ticket svg { display: block; width: 100%; max-width: 340px; height: auto; margin-top: 0.9rem; }
+  @media (max-width: 480px) { .step { grid-template-columns: 5.5rem 1fr; padding-inline: 0.5rem; } }
+  @media (min-width: 900px) {
+    .flow { min-height: 25rem; }
+    .step { width: 52%; }
+    .ticket { position: absolute; top: 0; right: 0; width: 45%; margin: 0; }
+  }
+</style>

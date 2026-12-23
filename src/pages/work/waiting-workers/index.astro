@@ -1,0 +1,56 @@
+---
+import Case from '../../../layouts/Case.astro';
+import { sizes, workers as page } from '../../../data/site';
+import { JOBS, WORKERS, simulate } from '../../../scripts/workers';
+
+const before = simulate(false), after = simulate(true);
+const views = [
+  { id: 'before', label: 'Before', run: before, result: `Done after ${before.end} seconds.`, text: `The workers spend ${before.stuck} of their ${before.end * WORKERS} seconds stuck. The other company only gets four jobs at a time, although it could take more.` },
+  { id: 'after', label: 'After', run: after, result: `Done after ${after.end} seconds, with the same four workers.`, text: 'No worker is stuck. The other company now does all twelve jobs at once, so its limit sets the pace. That needs a cap.' },
+];
+---
+<Case page={page}>
+  <figure class="lab lit" data-tone="card">
+    <header>
+      <h2>{JOBS} jobs, {WORKERS} workers</h2>
+      <fieldset class="seg"><legend>Compare</legend>
+        {views.map((v, i) => <label><input type="radio" name="view" value={v.id} checked={i === 0} /><span>{v.label}</span></label>)}
+      </fieldset>
+    </header>
+    <div class="key"><span><i class="i-work"></i>{page.key.work}</span><span><i class="i-wait"></i>{page.key.wait}</span><span><i class="i-out"></i>{page.key.out}</span></div>
+    {views.map((v) => (
+      <div class={`view ${v.id}`}>
+        <div class="lanes" role="img" aria-label={`${v.result} ${v.text}`}>
+          {Array.from({ length: WORKERS }, (_, w) => (
+            <div class="lane"><span>Worker {w + 1}</span><div class="track">{v.run.bars.filter((b) => b.worker === w).map((b) => <i class={`bar i-${b.kind}`} style={`--s: ${b.start}; --l: ${b.length}`} />)}</div></div>
+          ))}
+          <div class="lane outside"><span>Service</span><div class="track">{v.run.outside.map((b, r) => <i class="bar i-out" style={`--s: ${b.start}; --l: ${b.length}; --r: ${r}`} />)}</div></div>
+        </div>
+        <div class="axis" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span></div>
+        <div class="result"><p>{v.result}</p><p>{v.text}</p></div>
+      </div>
+    ))}
+  </figure>
+
+  <section>
+    <h2>{page.how.title}</h2>
+    <p>{page.how.text}</p>
+    <div class="dec">
+      {page.decisions.map((d) => (
+        <article>
+          <div><h3>{d.t}</h3><p>{d.d}</p></div>
+          <dl><div><dt>{page.no}</dt><dd>{d.no}</dd></div><div><dt>{sizes.change}</dt><dd>{d.change}</dd></div></dl>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>{page.failTitle}</h2>
+    <dl class="fail">{page.fails.map((f) => <div><dt>{f.t}</dt><dd>{f.d}</dd></div>)}</dl>
+  </section>
+</Case>
+
+<style>
+  .lab:has([value='before']:checked) .view.after, .lab:has([value='after']:checked) .view.before { display: none; }
+</style>

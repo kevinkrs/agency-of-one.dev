@@ -1,0 +1,84 @@
+---
+// The small looping drawings beside the cases. At rest (reduced motion) each shows its end state.
+interface Props { art: string }
+const { art } = Astro.props;
+const lanes = [4, 30], after = [70, 96];
+const wave = [12, 36, 68, 32, 84, 52, 24, 60, 40, 16];
+const record = [['hive', '7'], ['queen seen', 'yes'], ['next visit', 'in 9 days']];
+---
+{art === 'workers' && (
+  <svg data-tone="card" viewBox="0 -22 420 164" role="img" aria-label="Before: workers are stuck while they wait. After: they only start and save jobs, and finish the same work earlier.">
+    <g class="label"><text x="0" y="-8">Before</text><text x="0" y="138">After</text></g>
+    <g class="track">{[...lanes, ...after].map((y) => <rect x="0" y={y} width="420" height="20" rx="3" />)}</g>
+    <g class="time">
+      {lanes.map((y) => <><g class="wait"><rect x="22" y={y} width="166" height="20" /><rect x="232" y={y} width="166" height="20" /></g><g class="busy">{[0, 190, 210, 400].map((x) => <rect x={x} y={y} width="19" height="20" rx="3" />)}</g></>)}
+      {after.map((y) => <g class="busy">{[0, 21, 190, 211].map((x) => <rect x={x} y={y} width="19" height="20" rx="3" />)}</g>)}
+    </g>
+    <path class="now" d="M0 0V120" />
+  </svg>
+)}
+{art === 'factory' && (
+  <svg data-tone="card" viewBox="0 0 420 120" role="img" aria-label="A tagged ticket goes through a loop of build, review and fix, then to a person.">
+    <path class="wire" d="M105 60H164M256 60H316" />
+    <circle class="wire" cx="210" cy="60" r="46" />
+    <g class="box"><rect class="from" x="1" y="38" width="104" height="44" rx="8" /><rect class="to" x="316" y="38" width="103" height="44" rx="8" /></g>
+    <g class="text"><text x="53" y="64">agent:ready</text><text x="367" y="64">your review</text>{['build', 'review', 'fix'].map((t, i) => <text class="phase" style={`--i: ${i}`} x="210" y={45 + i * 19}>{t}</text>)}</g>
+    <circle class="ticket" r="5" />
+  </svg>
+)}
+{art === 'voice' && (
+  <svg data-tone="card" viewBox="0 0 420 120" role="img" aria-label="A spoken note becomes a structured record.">
+    <g class="wave">{wave.map((h, i) => <rect style={`--i: ${i}`} x={4 + i * 14} y={60 - h / 2} width="4" height={h} rx="2" />)}</g>
+    <path class="arrow" d="M156 60h48m-8-7 8 7-8 7" />
+    <rect class="card" x="228" y="6" width="190" height="108" rx="8" />
+    <path class="line" d="M242 44h162M242 72h162" />
+    <g class="label">{record.map(([k], i) => <text x="242" y={34 + i * 28}>{k}</text>)}</g>
+    <g class="value">{record.map(([, v], i) => <text style={`--i: ${i}`} x="404" y={34 + i * 28}>{v}</text>)}</g>
+  </svg>
+)}
+
+<style>
+  svg { display: block; width: 100%; max-width: 420px; height: auto; font-size: 13px; }
+  .label { fill: var(--muted); }
+  .text { fill: var(--fg); text-anchor: middle; }
+
+  /* Workers: one clock runs over both halves, so "After" is visibly done halfway. */
+  .track { fill: #262d45; }
+  .busy { fill: var(--accent); }
+  .wait { fill: var(--warn); opacity: 0.55; }
+  .now { stroke: var(--fg); stroke-width: 1.5; opacity: 0; }
+  @keyframes clock { 0% { clip-path: inset(0 100% 0 0); } 70%, 100% { clip-path: inset(0); } }
+  @keyframes now { 0% { transform: none; opacity: 1; } 70% { transform: translateX(420px); opacity: 1; } 74%, 100% { transform: translateX(420px); opacity: 0; } }
+
+  /* Factory: a ticket goes in, twice round the loop, and out to a person. */
+  .wire { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+  circle.wire { stroke: var(--ai); }
+  .box rect { fill: #1a2033; stroke: var(--edge); }
+  .ticket { fill: var(--fg); opacity: 0; offset-path: path('M105 60H164A46 46 0 0 1 256 60A46 46 0 0 1 164 60A46 46 0 0 1 256 60A46 46 0 0 1 164 60A46 46 0 0 1 256 60H316'); offset-rotate: 0deg; }
+  @keyframes travel { 0%, 5% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 82% { opacity: 1; } 85%, 100% { offset-distance: 100%; opacity: 0; } }
+  /* Lit once per lap, each word a moment after the one above it. */
+  @keyframes phase { 0%, 11% { fill: var(--fg); } 13%, 21% { fill: var(--ai); } 23%, 45% { fill: var(--fg); } 47%, 55% { fill: var(--ai); } 57%, 100% { fill: var(--fg); } }
+  @keyframes from { 0%, 8% { stroke: var(--accent); } 16%, 100% { stroke: var(--edge); } }
+  @keyframes to { 0%, 82% { stroke: var(--edge); } 86%, 97% { stroke: var(--ok); } 100% { stroke: var(--edge); } }
+
+  /* Voice: speech, then the record fills in line by line. */
+  .wave { fill: var(--accent); }
+  .wave rect { transform-box: fill-box; transform-origin: center; }
+  .arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .card { fill: #1a2033; stroke: var(--edge); }
+  .line { stroke: var(--rule); }
+  .value { fill: var(--fg); text-anchor: end; }
+  @keyframes speak { 0%, 42%, 100% { transform: scaleY(0.25); } 6%, 18%, 30% { transform: scaleY(1); } 12%, 24%, 36% { transform: scaleY(0.45); } }
+  @keyframes note { 0%, 32% { opacity: 0; } 38%, 94% { opacity: 1; } 100% { opacity: 0; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .time { animation: clock 7s linear infinite; }
+    .now { animation: now 7s linear infinite; }
+    .ticket { animation: travel 7s linear infinite; }
+    .phase { animation: phase 7s linear calc(var(--i) * 0.77s) infinite; }
+    .from { animation: from 7s linear infinite; }
+    .to { animation: to 7s linear infinite; }
+    .wave rect { animation: speak 6s ease-in-out calc(var(--i) * 0.07s) infinite both; }
+    .value text { animation: note 6s linear calc(var(--i) * 0.35s) infinite both; }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import CaseArt from './CaseArt.astro';
+import { work, workTitle, workText } from '../data/site';
+---
+<section class="cases" id="work">
+  <h2>{workTitle}</h2>
+  <p class="sub">{workText}</p>
+  {work.map((c) => (
+    <article>
+      <div>
+        <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
+        <h3>{c.title}</h3>
+        {c.text.map((t) => <p>{t}</p>)}
+        <a class="go" href={c.link.href}>{c.link.label}</a>
+      </div>
+      <CaseArt art={c.art} />
+    </article>
+  ))}
+</section>
+
+<style>
+  .cases { padding-block: 1rem 6rem; }
+  h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.08; letter-spacing: -0.025em; }
+  p { margin-top: 0.6rem; color: var(--muted); max-width: 52ch; }
+  .sub { margin: 0.9rem 0 2.5rem; }
+  article { display: grid; gap: 1.5rem; padding-block: 2rem; border-top: 1px solid var(--rule); }
+  article:last-child { border-bottom: 1px solid var(--rule); }
+  h3 { margin: 0.9rem 0 0; font-size: clamp(1.4rem, 2vw, 1.875rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .go { display: inline-block; margin-top: 1rem; font-weight: 500; }
+  @media (min-width: 900px) { article { grid-template-columns: 1fr minmax(0, 420px); gap: 4rem; align-items: center; padding-block: 2.75rem; } .cases { padding-bottom: 8rem; } }
+</style>

@@ -61,6 +61,8 @@ function init() {
   const followers = [...root.querySelectorAll<HTMLElement>('[data-of]')]; // slabs and cast shadows
   const pieces = [...world.children] as HTMLElement[];
   document.documentElement.classList.add('js-flight');
+  // The flight is much taller than the plain document, so a link to a section has to aim again.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
   // ?at=3 pins a stop, for working on one layer and for screenshots.
   const pinned = new URLSearchParams(location.search).get('at');
@@ -73,6 +75,12 @@ function init() {
   });
 
   const frame = (now: number) => {
+    // Scrolled past the flight: the stack is out of sight, so it stops working.
+    if (pinned === null && shown === STOPS.length - 1 && root.getBoundingClientRect().bottom <= 0) {
+      plates.forEach((el) => el.classList.remove('is-live'));
+      requestAnimationFrame(frame);
+      return;
+    }
     const target = pinned !== null ? Number(pinned) : clamp(-root.getBoundingClientRect().top / stage.offsetHeight, 0, STOPS.length - 1);
     // On touch the browser snaps to the next stop in a fraction of a second. The camera trails the
     // scroll position instead of mirroring it, so the flight between two stops takes its time.

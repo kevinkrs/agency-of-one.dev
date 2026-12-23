@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Stack from '../components/Stack.astro';
 import BuildTrace from '../components/BuildTrace.astro';
-import { brand, hero, layers, close } from '../data/site';
+import Sizes from '../components/Sizes.astro';
+import Cases from '../components/Cases.astro';
+import { brand, hero, layers, build, close } from '../data/site';
 
 const links = [
   { label: 'Talk to Kevin', href: `mailto:${brand.email}` },
@@ -13,10 +15,11 @@ const links = [
 const stops = layers.length + 2;
 ---
 <Base title="Agency of One: Kevin Kraus, software engineer" description={`${hero.title} ${hero.sub} One product, taken apart layer by layer.`}>
-  <main class="flight" data-flight style={`--stops: ${stops}`}>
+  <main>
+  <div class="flight" data-flight style={`--stops: ${stops}`}>
     <div class="snap" id="top" style="--at: 0"></div>
     {layers.map((l, i) => <div class="snap" id={l.id} style={`--at: ${i + 1}`}></div>)}
-    <div class="snap" id="contact" style={`--at: ${stops - 1}`}></div>
+    <div class="snap" id="build" style={`--at: ${stops - 1}`}></div>
 
     <div class="stage" data-stage>
       <div class="scene" aria-hidden="true"><Stack /></div>
@@ -45,26 +48,36 @@ const stops = layers.length + 2;
       ))}
 
       <section class="panel end" data-panel>
-        <h2>{close.title}</h2>
-        <p>{close.text}</p>
+        <h2>{build.title}</h2>
+        <p>{build.text}</p>
         <BuildTrace />
-        <div class="links big">
-          <a href={`mailto:${brand.email}`}>{brand.email}</a>
-          <a href={brand.linkedin}>LinkedIn</a>
-          <a href={brand.cv}>CV</a>
-        </div>
+        <p class="cue">{build.cue}</p>
       </section>
 
       <nav class="rail" aria-label="Layers">
         {layers.map((l) => <a href={`#${l.id}`} data-nav>{l.label}</a>)}
       </nav>
+    </div>
+  </div>
 
+  <div class="after" data-tone="deep">
+    <Sizes />
+    <Cases />
+    <section class="contact" id="contact">
+      <h2>{close.title}</h2>
+      <p>{close.text}</p>
+      <div class="links big">
+        <a href={`mailto:${brand.email}`}>{brand.email}</a>
+        <a href={brand.linkedin}>LinkedIn</a>
+        <a href={brand.cv}>CV</a>
+      </div>
       <footer>
         <span>Agency of One · Kevin Kraus · Hamburg</span>
         <a href="/impressum/">Impressum</a>
         <a href="/datenschutz/">Datenschutz</a>
       </footer>
-    </div>
+    </section>
+  </div>
   </main>
 </Base>
 
@@ -107,7 +120,18 @@ const stops = layers.length + 2;
   .links a:first-child { color: var(--accent-text); }
   .links.big { margin-top: 1.5rem; font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
   .cue { display: none; }
-  footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 2rem 24px; font-size: 0.8125rem; color: var(--muted); }
+  /* After the flight: a normal page on the same deep ground. The first glow carries on from the
+     bottom of the stage, so there is no seam. */
+  .after { color: var(--fg); background:
+    radial-gradient(circle, rgb(255 255 255 / 0.09) 1px, transparent 1.6px) 0 0 / 30px 30px,
+    radial-gradient(90% 80svh at 8% -4svh, color-mix(in srgb, #00b7ff 20%, transparent), transparent 60%),
+    radial-gradient(80% 900px at 82% 640px, rgb(63 91 255 / 0.34), transparent 62%),
+    #06070c; }
+  .after > :global(section) { max-width: 1560px; margin-inline: auto; padding-inline: 24px; }
+  .contact { padding-block: 1rem 2rem; }
+  .contact p { max-width: 56ch; }
+  @media (min-width: 900px) { .after > :global(section) { padding-inline: max(6vw, 40px); } }
+  footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 5rem; font-size: 0.8125rem; color: var(--muted); }
 
   /* ---- The flight ---- */
   :global(.js-flight) { scroll-snap-type: y proximity; }
@@ -120,6 +144,8 @@ const stops = layers.length + 2;
     :global(.js-flight) { height: 100svh; overflow: hidden; scroll-snap-type: none; }
     :global(.js-flight body) { height: 100svh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: none; }
     :global(.js-flight) .snap { scroll-snap-stop: always; }
+    /* Taller than the screen, so inside it the page scrolls freely. */
+    :global(.js-flight) .after { scroll-snap-align: start; }
   }
   :global(.js-flight) .flight { position: relative; height: calc(var(--stops) * 100svh); --oy: -19svh; }
   :global(.js-flight) .snap { display: block; position: absolute; top: calc(var(--at) * 100svh); height: 1px; width: 1px; scroll-snap-align: start; }
@@ -154,9 +180,6 @@ const stops = layers.length + 2;
   :global(.js-flight) .cue::before { content: ''; width: 1.5px; height: 2.25rem; background: var(--accent); transform-origin: top; animation: drop 1.8s var(--ease) infinite; }
   @keyframes drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
-  :global(.js-flight) footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px 14px; opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease), visibility 0s 0.35s; }
-  :global(.js-flight) .end.is-active ~ footer { opacity: 1; visibility: visible; transition-delay: 0s; }
-  :global(.js-flight) .panel.end { padding-bottom: 5.5rem; }
 
   @media (min-width: 900px) {
     .flight { --p: min(60svh, 40vw); }
@@ -164,8 +187,7 @@ const stops = layers.length + 2;
     :global(.js-flight) .panel { left: max(6vw, 56px); right: auto; bottom: auto; top: 50%; width: min(27rem, 32vw); padding: 0; background: none; border-top: 0; transform: translateY(calc(-50% + 14px)); }
     :global(.js-flight) .panel.is-active { transform: translateY(-50%); }
     :global(.js-flight) .panel.hero { width: min(46rem, 50vw); }
-    :global(.js-flight) .panel.end { width: min(30rem, 38vw); padding-bottom: 0; }
-    :global(.js-flight) footer { left: max(6vw, 56px); padding: 0 0 28px; }
+    :global(.js-flight) .panel.end { width: min(30rem, 38vw); }
 
     :global(.js-flight) .rail { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); display: grid; gap: 0.6rem; justify-items: end; font-size: 0.8125rem; }
     .rail a { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); text-decoration: none; transition: color 0.3s var(--ease); }

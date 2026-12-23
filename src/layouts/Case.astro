@@ -1,0 +1,22 @@
+---
+import Base from './Base.astro';
+import '../styles/case.css';
+import { brand } from '../data/site';
+interface Props { page: { title: string; sub: string; tags: string[]; lede: string; note: string; take: string } }
+const { page } = Astro.props;
+---
+<Base title={`${page.title} ${page.sub} · ${brand.name}`} description={page.lede}>
+  <main class="work">
+    <nav class="top"><a href="/">{brand.mark}</a><a href="/#work">All work</a></nav>
+    <h1>{page.title} <span>{page.sub}</span></h1>
+    <ul class="tags">{page.tags.map((t) => <li>{t}</li>)}</ul>
+    <p class="lede">{page.lede}</p>
+    <p class="note">{page.note}</p>
+    <slot />
+    <section>
+      <p class="take">{page.take}</p>
+      <div class="links"><a href={`mailto:${brand.email}`}>Talk to Kevin</a><a href="/#work">All work</a></div>
+      <footer><span>Agency of One · Kevin Kraus · Hamburg</span><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></footer>
+    </section>
+  </main>
+</Base>
