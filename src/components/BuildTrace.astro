@@ -3,7 +3,6 @@
 // built, sends it back once, and ships. The agents only do the typing in between. It draws once,
 // left to right, each time the closing screen comes up.
 // x and w are positions on the 22..96 time axis; lanes are agents working in parallel.
-import { build } from '../data/site';
 
 const T0 = 0.5, SWEEP = 3.6; // seconds: when the sweep starts, and how long it takes
 const steps = [
@@ -21,7 +20,6 @@ const at = (x: number) => T0 + ((x - 22) / 74) * SWEEP;
   <figcaption>
     <span class="key"><i class="me"></i>Kevin</span>
     <span class="key"><i class="agent"></i>agents</span>
-    <span class="oss"><img src="/equip.svg" alt="" width="16" height="16" /><a href={build.oss.href}>{build.oss.name}</a>, {build.oss.text}</span>
   </figcaption>
   <svg viewBox="0 0 100 40.6" role="img" aria-label="One piece of work as a timeline: Kevin decides the scope and sets the architecture, agents build in parallel and test, Kevin reviews and sends back two fixes, agents rework them, Kevin reviews again and ships.">
     <path class="grid" d="M22 2V39.6M40.5 2V39.6M59 2V39.6M77.5 2V39.6M96 2V39.6" />
@@ -53,11 +51,9 @@ const at = (x: number) => T0 + ((x - 22) / 74) * SWEEP;
     color: var(--fg);
   }
   figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; font-size: 0.8125rem; color: var(--muted); }
-  /* Phones keep the line and drop the drawing, so the stack stays in view above the sheet. */
-  @media (max-width: 899px) { .build svg, .build .key { display: none; } .build { padding-bottom: 0.9rem; } }
+  /* Phones drop the drawing, so the stack stays in view above the sheet. */
+  @media (max-width: 899px) { .build { display: none; } }
   .key { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .oss { flex: 1 0 100%; }
-  .oss img { vertical-align: -0.2em; margin-right: 0.45em; }
   .key i { width: 0.7rem; height: 0.35rem; border-radius: 2px; }
   .me { background: var(--fg); fill: var(--fg); }
   .agent { background: var(--ai); fill: var(--ai); }

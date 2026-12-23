@@ -56,8 +56,6 @@ export const build = {
   title: 'Experience decides. Agents execute.',
   text: 'I set the scope and the architecture, and I review. Agents do the building in between.',
   cue: 'Scroll on: how much of this do you need?',
-  // The open source tool that works the way the timeline shows.
-  oss: { name: 'Equip', href: 'https://github.com/kevinkrs/equip', text: 'my open source tool for this.' },
 };
 
 export const close = {
