@@ -43,7 +43,8 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   ))}
   {id === 'queue' && <><rect class="body" x="1" y="1" width="88" height="34" rx="6" />{[8, 28, 48, 68].map((x) => <path class="open" d={`M${x} 12h14v12h-14zM${x} 12l7 6 7-6`} />)}</>}
   {id === 'worker' && <><rect class="body" x="1" y="1" width="56" height="50" rx="5" /><circle class="teeth" cx="29" cy="26" r="13.5" /><circle class="open" cx="29" cy="26" r="11" /><circle class="open" cx="29" cy="26" r="4" /></>}
-  {id === 'gateway' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
+  {id === 'gateway' && <><path class="body" d="M2 55V26a24 24 0 0 1 48 0v29H39V27a13 13 0 0 0-26 0v28z" /><path class="ai" d="M4 41h42M39 34l7 7-7 7" /></>}
+  {id === 'harness' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
   {id === 'model' && <><path class="open" d="M18 1v7M29 1v7M40 1v7M18 48v7M29 48v7M40 48v7M1 17h7M1 28h7M1 39h7M50 17h7M50 28h7M50 39h7" /><rect class="body" x="8" y="8" width="42" height="40" rx="5" /><path class="spark" d="M29 15c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13z" /></>}
   {id === 'obs' && (
     <><rect class="body" x="1" y="1" width="198" height="62" rx="6" /><path class="thin" d="M67 8v48M133 8v48" />
