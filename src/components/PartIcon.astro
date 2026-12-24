@@ -1,0 +1,71 @@
+---
+// One picture per part of the system, so the drawing can be read without its labels.
+// `count` (1 to 3) is the size: it adds people and servers.
+interface Props { id: string; w: number; h: number; count: number; single?: boolean }
+const { id, w, h, count, single = false } = Astro.props;
+
+const people = [[[22, 21], [42, 21]], [[32, 5], [12, 38], [32, 38], [52, 38]], [[12, 5], [52, 5], [2, 21], [62, 21]]].slice(0, count).flat();
+// Servers fill the middle place first, then the one above, then the one below.
+const slots = single ? [{ y: 0, on: true }] : [{ y: 72, on: true }, { y: 0, on: count > 1 }, { y: 144, on: count > 2 }];
+const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
+  `M${x} ${y + r}a${cw / 2} ${r} 0 0 1 ${cw} 0v${ch - 2 * r}a${cw / 2} ${r} 0 0 1 ${-cw} 0zM${x} ${y + r}a${cw / 2} ${r} 0 0 0 ${cw} 0`;
+---
+<svg class="icon" viewBox={`0 0 ${w} ${single ? 60 : h}`} aria-hidden="true">
+  {id === 'user' && people.map(([x, y]) => <path class="open" d={`M${x - 3.5} ${y}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M${x - 7} ${y + 14}v-2a7 6 0 0 1 14 0v2`} />)}
+  {id === 'cdn' && (
+    <><rect class="body" x="1" y="1" width="70" height="48" rx="6" /><path class="thin" d="M36 8a17 17 0 1 0 .01 0M19 25h34M36 8c-10 9-10 25 0 34M36 8c10 9 10 25 0 34" />
+    {[[22, 15], [46, 21], [32, 36]].map(([x, y]) => <rect class="hot" x={x - 3} y={y - 3} width="6" height="6" rx="1.5" />)}</>
+  )}
+  {id === 'limit' && (
+    <><path class="body" d="M5 13h9v42H5zM34 13h9v42h-9z" /><rect class="body" x="1" y="1" width="46" height="12" rx="3" /><circle class="ok" cx="40" cy="7" r="1.8" />
+    <path class="bar" d="M9 32H41" /><path class="stripes" d="M12 32H41" /></>
+  )}
+  {id === 'lb' && (
+    <><path class="body" d="M31 1.5 57 16v30L31 60.5 5 46V16z" /><path class="request" d="M15 31h30M22 31c8 0 8-13 17-13h5M22 31c8 0 8 13 17 13h5M41 27.5l4 3.5-4 3.5M40.5 14.5l4 3.5-4 3.5M40.5 40.5l4 3.5-4 3.5" /></>
+  )}
+  {id === 'server' && slots.map(({ y, on }) => (
+    <g transform={`translate(0 ${y})`}>
+      <rect class={on ? 'body' : 'ghost'} x="1" y="1" width="62" height="58" rx="5" />
+      {on && <><path class="thin" d="M8 8h14" /><circle class="ok" cx="55" cy="8" r="1.8" />
+        {[14, 28, 42].map((r) => <><rect class="shelf" x="7" y={r} width="50" height="11" rx="2" /><path class="dots" d={`M12 ${r + 5.5}h16`} /><path class="thin" d={`M44 ${r + 3}v5M48 ${r + 3}v5M52 ${r + 3}v5`} /></>)}</>}
+    </g>
+  ))}
+  {id === 'cache' && <><path class="body" d={cylinder(1, 1, 54, 48)} /><path class="bolt" d="M30 18l-9 13h6l-2 11 10-14h-6z" /></>}
+  {id === 'pool' && <><rect class="body" x="1" y="1" width="54" height="58" rx="5" /><path class="request" d="M8 12c14 0 14 13 24 13M8 24c10 0 14 3 24 3M8 36c10 0 14-3 24-3M8 48c14 0 14-13 24-13M32 26h15M32 34h15" /></>}
+  {id === 'db' && <><path class="body" d={cylinder(1, 1, 62, 70, 9)} /><path class="open" d="M1 28a31 9 0 0 0 62 0M1 46a31 9 0 0 0 62 0" /><path class="thin" d="M14 29h14M14 47h20M14 63h12" /></>}
+  {id === 'standby' && <><path class="body" d={cylinder(1, 1, 48, 54)} /><path class="open" d="M1 28a24 7 0 0 0 48 0" /><path class="copy" d="M17 43a8 5 0 0 1 14-3M31 36v4h-4" /></>}
+  {id === 'replica' && [40, 20, 0].map((x) => <><path class="body" d={cylinder(x + 1, 1, 36, 50, 5)} /><path class="open" d={`M${x + 1} 26a18 5 0 0 0 36 0`} /></>)}
+  {id === 'queue' && <><rect class="body" x="1" y="1" width="88" height="34" rx="6" />{[8, 28, 48, 68].map((x) => <path class="open" d={`M${x} 12h14v12h-14zM${x} 12l7 6 7-6`} />)}</>}
+  {id === 'worker' && <><rect class="body" x="1" y="1" width="56" height="50" rx="5" /><circle class="teeth" cx="29" cy="26" r="13.5" /><circle class="open" cx="29" cy="26" r="11" /><circle class="open" cx="29" cy="26" r="4" /></>}
+  {id === 'gateway' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
+  {id === 'model' && <><path class="open" d="M18 1v7M29 1v7M40 1v7M18 48v7M29 48v7M40 48v7M1 17h7M1 28h7M1 39h7M50 17h7M50 28h7M50 39h7" /><rect class="body" x="8" y="8" width="42" height="40" rx="5" /><path class="spark" d="M29 15c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13z" /></>}
+  {id === 'obs' && (
+    <><rect class="body" x="1" y="1" width="198" height="62" rx="6" /><path class="thin" d="M67 8v48M133 8v48" />
+    <path class="okline" d="M8 38l8-6 8 4 9-12 8 9 8-5 10 3" />
+    {[14, 22, 18, 30, 26, 36, 24].map((b, i) => <rect class="hot" x={75 + i * 7.5} y={54 - b} width="5" height={b} rx="1" />)}
+    <path class="errline" d="M141 48h10l2-26 2 26h14l2-12 2 12h20" /></>
+  )}
+</svg>
+
+<style>
+  .icon { display: block; width: 100%; height: 100%; overflow: visible; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
+  .icon * { fill: none; }
+  .icon .body { fill: #1b2236; stroke: #c3cbe2; }
+  .open { stroke: #c3cbe2; }
+  .thin { stroke: #7f8aae; stroke-width: 1.2; }
+  .shelf { stroke: #56618a; }
+  .dots { stroke: #c3cbe2; stroke-width: 1.8; stroke-dasharray: 0 4; }
+  .ghost { stroke: var(--faint); stroke-dasharray: 3 5; }
+  .request { stroke: var(--accent); stroke-width: 1.6; }
+  .copy { stroke: var(--info); stroke-width: 1.6; }
+  .ai { stroke: var(--ai); stroke-width: 2.2; }
+  .teeth { stroke: #c3cbe2; stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 5.3 5.3; }
+  .icon .hot { fill: var(--accent); }
+  .icon .ok { fill: var(--ok); }
+  .icon .spark { fill: var(--ai); }
+  .icon .bolt { fill: #e8ebf5; }
+  .bar { stroke: #e8ebf5; stroke-width: 6; }
+  .stripes { stroke: var(--err); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 4 4; }
+  .okline { stroke: var(--ok); }
+  .errline { stroke: var(--err); }
+</style>

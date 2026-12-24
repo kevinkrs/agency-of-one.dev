@@ -1,21 +1,24 @@
 ---
 // One product at three sizes. Every size is drawn in full; the radio buttons pick which one shows
 // and which part is explained, in CSS, so all of it works without a script.
+import PartIcon from './PartIcon.astro';
 import { sizes, stages, parts, type Part } from '../data/site';
 
 // Lines on the 760 wide drawing. s: size a line first appears at, u: the last size it is used at.
 const edges: { p: string; s: number; u?: number; k?: 'ai' | 'copy' }[] = [
-  { p: 'M120 244H306', s: 1, u: 1 }, { p: 'M120 244H152', s: 2 }, { p: 'M274 244H306', s: 2 },
-  { p: 'M274 244H290V168H306', s: 2 }, { p: 'M274 244H290V92H306', s: 3 },
-  { p: 'M434 244H612', s: 1, u: 2 }, { p: 'M434 244H472', s: 3 }, { p: 'M576 244H612', s: 3 },
-  { p: 'M434 168H453V244H612', s: 2, u: 2 }, { p: 'M434 168H453V244H472', s: 3 }, { p: 'M434 92H453V244H472', s: 3 },
-  { p: 'M434 244H523V168H612', s: 1, u: 1 }, { p: 'M434 168H612', s: 2 }, { p: 'M682 274V290', s: 2, k: 'copy' }, { p: 'M752 244H760V396H752', s: 3, k: 'copy' },
-  { p: 'M370 274V470H612', s: 1, u: 1, k: 'ai' }, { p: 'M370 274V324', s: 2 }, { p: 'M434 354H472', s: 2 },
-  { p: 'M524 384V470H612', s: 2, u: 2, k: 'ai' }, { p: 'M524 384V440', s: 3, k: 'ai' }, { p: 'M576 470H612', s: 3, k: 'ai' },
-  { p: 'M576 354H594V244H612', s: 2 },
+  { p: 'M45 198V146', s: 2 }, { p: 'M81 230H122', s: 1 },
+  { p: 'M178 230H329', s: 1, u: 1 }, { p: 'M178 230H219', s: 2 },
+  { p: 'M281 230H329', s: 2 }, { p: 'M281 230C312 230 298 158 329 158', s: 2 }, { p: 'M281 230C312 230 298 302 329 302', s: 3 },
+  { p: 'M401 230H564', s: 1, u: 2 }, { p: 'M401 230H448', s: 3 }, { p: 'M512 230H564', s: 3 },
+  { p: 'M401 158C436 158 420 230 448 230H564', s: 2, u: 2 }, { p: 'M401 158C432 158 420 230 448 230', s: 3 }, { p: 'M401 302C432 302 420 230 448 230', s: 3 },
+  { p: 'M401 216C440 206 408 75 448 75', s: 1, u: 1 }, { p: 'M401 146C436 142 412 75 448 75', s: 2 },
+  { p: 'M636 218C664 214 652 140 676 140', s: 2, k: 'copy' }, { p: 'M636 242C658 246 642 320 662 320', s: 3, k: 'copy' },
+  { p: 'M365 386V440H672', s: 1, u: 1, k: 'ai' }, { p: 'M365 386V418', s: 2 }, { p: 'M414 440H467', s: 2 },
+  { p: 'M533 440H672', s: 2, u: 2, k: 'ai' }, { p: 'M533 440H570', s: 3, k: 'ai' }, { p: 'M630 440H672', s: 3, k: 'ai' },
+  { p: 'M500 410V348H548V230H564', s: 2 },
 ];
-const order = ['user', 'edge', 'app', 'app2', 'app3', 'pool', 'cache', 'db', 'standby', 'replica', 'queue', 'worker', 'gateway', 'model', 'obs'];
-const inOrder = order.map((id) => parts.find((n) => n.id === id)!);
+// A list in the copy holds one entry per size.
+const at = <T,>(v: T | T[], size: number) => (Array.isArray(v) ? v[size - 1] : v);
 const why = (n: Part, size: number) => (Array.isArray(n.d) ? n.d[size - 1]! : n.d);
 const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
 ---
@@ -44,21 +47,23 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
       return (
         <fieldset class={`board s s${size}`}>
           <legend class="sr">{`Parts at ${st.users} users`}</legend>
-          <svg viewBox="0 54 760 456" aria-hidden="true">
-            {parts.filter((n) => n.s > size).map((n) => <rect class="ghost" x={n.x} y={n.y} width={n.w} height="60" rx="7" />)}
+          <svg class="lines" viewBox="0 30 760 490" aria-hidden="true">
+            {parts.filter((n) => n.s > size).map((n) => <rect class="ghost" x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="7" />)}
             {live.map((e) => <path class:list={['edge', e.k]} d={e.p} />)}
             {live.map((e, j) => <circle class:list={['packet', e.k]} r="3.4" style={`offset-path: path('${e.p}'); animation-delay: ${(-(j * 0.7) % 3.2).toFixed(1)}s`} />)}
           </svg>
-          {inOrder.filter((n) => n.s <= size).map((n) => {
+          {parts.filter((n) => n.s <= size).map((n) => {
             const d = why(n, size);
             return (
               <div class="part">
-                <label class:list={['node', { full: n.full, 'is-new': size > 1 && n.s === size }]} style={`--x: ${n.x}; --y: ${n.y}; --w: ${n.w}`}>
+                <label class:list={['node', { full: n.id === 'obs', 'is-new': size > 1 && n.s === size }]} style={`--x: ${n.x}; --y: ${n.y}; --w: ${n.w}; --h: ${n.h}`}>
                   <input type="radio" name={`part-${size}`} checked={n.id === st.pick} />
-                  <b>{n.name}</b><small>{n.sub[size - 1] ?? n.sub[0]}</small>
+                  <span class:list={['pic', { wide: n.id === 'server' }]}><PartIcon id={n.id} w={n.w} h={n.h} count={size} /></span>
+                  {n.id === 'server' && <span class="pic narrow"><PartIcon id={n.id} w={n.w} h={n.h} count={size} single /></span>}
+                  <span class="text"><b>{at(n.name, size)}</b><small>{n.sub[size - 1]}</small></span>
                 </label>
                 <div class="why">
-                  <h3>{n.name}</h3>
+                  <h3>{at(n.name, size)}</h3>
                   <p>{d.t}</p>
                   <dl>
                     <div><dt>{sizes.instead}</dt><dd>{sentence(d.a)}</dd></div>
@@ -93,12 +98,16 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
 
   .system { padding: 16px; min-width: 0; }
   .board { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-  .board svg { display: none; }
+  .lines { display: none; }
   .part { display: contents; }
-  .node { position: relative; min-width: 0; padding: 0.55rem 0.75rem; line-height: 1.3; cursor: pointer; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 7px; background: linear-gradient(#2b3352, #1a2033); transition: border-color 0.3s var(--ease); }
+  .node { position: relative; display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.55rem 0.75rem; line-height: 1.3; cursor: pointer; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 7px; background: linear-gradient(#2b3352, #1a2033); transition: border-color 0.3s var(--ease); }
   .node input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .node b { display: block; font-size: 0.9375rem; font-weight: 500; }
   .node small { display: block; font-size: 0.8125rem; color: var(--muted); }
+  .pic { flex: none; width: 2.5rem; height: 2.5rem; }
+  .pic.wide { display: none; }
+  .full .pic { width: 7.5rem; }
+  .text { min-width: 0; }
   .node:hover { border-color: var(--fg); }
   .node:has(:checked) { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
   .node:has(:checked) small { color: #c9d1ea; }
@@ -119,7 +128,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   .packet.copy { fill: var(--info); }
   @keyframes run { 0% { offset-distance: 0%; opacity: 0; } 6%, 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
   .is-new { animation: arrive 0.7s var(--ease) both; }
-  @keyframes arrive { from { clip-path: inset(0 100% 0 0 round 7px); filter: brightness(1.8); } to { clip-path: inset(-6px round 9px); filter: none; } }
+  @keyframes arrive { from { opacity: 0; scale: 0.8; } }
   @media (prefers-reduced-motion: reduce) { .packet { display: none; } .is-new { animation: none; } }
 
   @media (min-width: 640px) { .why dl { grid-template-columns: 1fr 1fr; } }
@@ -128,10 +137,18 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
     /* The parts sit on the drawing: 1 unit of the 760 wide drawing is 100cqi / 760. */
     .system { container-type: inline-size; }
     .board { display: block; }
-    .board svg { display: block; width: 100%; aspect-ratio: 760 / 456; overflow: visible; }
-    .node { position: absolute; left: calc(var(--x) / 7.6 * 1cqi); top: calc((var(--y) - 54) / 7.6 * 1cqi); width: calc(var(--w) / 7.6 * 1cqi); height: calc(60 / 7.6 * 1cqi); padding: 0 0.65rem; display: flex; flex-direction: column; justify-content: center; }
+    .lines { display: block; width: 100%; aspect-ratio: 760 / 490; overflow: visible; }
+    .node, .node:has(:checked) { background: none; border: 0; }
+    .node { position: absolute; display: block; padding: 0; left: calc((var(--x) - var(--w) / 2) / 7.6 * 1cqi); top: calc((var(--y) - var(--h) / 2 - 30) / 7.6 * 1cqi); width: calc(var(--w) / 7.6 * 1cqi); height: calc(var(--h) / 7.6 * 1cqi); }
+    .node::before { content: ''; position: absolute; inset: -8px; border: 1px solid transparent; border-radius: 10px; transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
+    .node:hover::before { border-color: var(--edge); }
+    .node:has(:checked)::before { border-color: var(--accent); background: rgb(111 140 255 / 0.2); }
+    .node:has(:focus-visible) { outline-offset: 10px; border-radius: 4px; }
+    .pic, .pic.wide, .full .pic { position: relative; display: block; width: 100%; height: 100%; }
+    .pic.narrow { display: none; }
+    .text { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50%; text-align: center; white-space: nowrap; line-height: 1.25; }
     .node b { font-size: 0.875rem; }
-    .node small { font-size: 0.75rem; white-space: nowrap; }
+    .node small { font-size: 0.75rem; }
     .why { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--rule); min-height: 12.5rem; }
   }
   @media (min-width: 1380px) { .sizes { grid-template-columns: minmax(300px, 25rem) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 5.5rem 7rem; align-items: start; } }
