@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Stack from '../components/Stack.astro';
 import BuildTrace from '../components/BuildTrace.astro';
 import Sizes from '../components/Sizes.astro';
+import AgentRun from '../components/AgentRun.astro';
 import Cases from '../components/Cases.astro';
 import { brand, hero, layers, build, close } from '../data/site';
 
@@ -63,6 +64,7 @@ const stops = layers.length + 2;
 
   <div class="after" data-tone="deep">
     <Sizes />
+    <AgentRun />
     <Cases />
     <section class="contact" id="contact">
       <h2>{close.title}</h2>

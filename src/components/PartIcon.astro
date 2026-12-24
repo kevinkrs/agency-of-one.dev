@@ -45,6 +45,7 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
     </g>
   ))}
   {id === 'queue' && <><rect class="body" x="1" y="1" width="88" height="34" rx="6" />{[8, 28, 48, 68].map((x) => <path class="open" d={`M${x} 12h14v12h-14zM${x} 12l7 6 7-6`} />)}</>}
+  {id === 'actions' && [1, 25].map((y) => <><rect class="body" x="1" y={y} width="54" height="18" rx="5" /><path class="play" d={`M9 ${y + 5}l7 4-7 4z`} /><path class="open" d={`M23 ${y + 9}h23`} /></>)}
   {id === 'worker' && <><rect class="body" x="1" y="1" width="56" height="50" rx="5" /><circle class="teeth" cx="29" cy="26" r="13.5" /><circle class="open" cx="29" cy="26" r="11" /><circle class="open" cx="29" cy="26" r="4" /></>}
   {id === 'gateway' && <><path class="body" d="M2 55V26a24 24 0 0 1 48 0v29H39V27a13 13 0 0 0-26 0v28z" /><path class="ai" d="M4 41h42M39 34l7 7-7 7" /></>}
   {id === 'harness' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
@@ -71,6 +72,7 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   .ai { stroke: var(--ai); stroke-width: 2.2; }
   .teeth { stroke: #c3cbe2; stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 5.3 5.3; }
   .icon .hot { fill: var(--accent); }
+  .icon .play { fill: var(--accent); }
   .icon .ok { fill: var(--ok); }
   .icon .spark { fill: var(--ai); }
   .icon text { fill: #e8ebf5; stroke: none; font-size: 13px; font-weight: 500; text-anchor: middle; }

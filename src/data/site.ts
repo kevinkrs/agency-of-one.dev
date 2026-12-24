@@ -112,23 +112,46 @@ export const parts: Part[] = [
   ] },
   { id: 'standby', x: 705, y: 140, w: 50, h: 56, s: 2, u: 2, name: 'Standby', sub: ['', 'takes over'], d: { terms: ['replication', 'failover'], t: 'A live copy in the second data centre that takes over when the main database fails.', a: 'restoring from backup, which can take hours', b: 'Hours of downtime are acceptable to you. Then backups are enough.' } },
   { id: 'shards', x: 655, y: 230, w: 90, h: 244, s: 3, replaces: true, name: 'Database shards', sub: ['', '', 'Postgres, by customer'], d: { terms: ['sharding', 'shard key', 'a standby per shard'], t: 'Each shard holds a share of the customers with all their orders, and has its own standby. More writes mean more shards. The price: stock belongs to no single customer, so it is reserved in a separate step.', a: 'one main database with read copies. It is simpler, but every write still goes through one machine', b: 'All writes fit on one big machine. Then I stay with that, because sharding is hard to undo.' } },
-  { id: 'queue', x: 300, y: 440, w: 90, h: 36, s: 2, name: ['', 'Queue', 'Event stream'], sub: ['', 'table in Postgres', 'Kafka'], d: [null,
+  { id: 'actions', x: 505, y: 340, w: 56, h: 44, s: 1, name: 'Actions', sub: ['for people and AI', 'for people and AI', 'for people and AI'], d: [
+    { terms: ['shared action layer', 'tool calling'], t: 'Everything the shop can do, such as refunding an order, is written once, together with its rules. The website uses it and the AI uses it, so no rule can hold in one place and be missing in the other.', a: 'giving the AI its own way into the database, where every rule has to be written twice', b: 'The AI only reads and answers. Then it needs no actions.' },
+    { terms: ['shared action layer', 'tool calling', 'idempotency'], t: 'Still written once, for the website and the AI. Each action is safe to call twice, because an AI that gets no answer simply tries again.', a: 'a second set of functions made only for the AI, which slowly drifts away from the first', b: 'The AI picks the wrong action too often. Then it gets fewer and clearer ones.' },
+    { terms: ['shared action layer', 'MCP', 'agent identity'], t: "Other companies' AI assistants can now use the same actions through a standard interface. Each has its own login and its own limits, like any other user.", a: 'a separate integration for every partner', b: 'No partner asks for it. Then the actions stay internal, and that door stays shut.' },
+  ] },
+  { id: 'queue', x: 300, y: 475, w: 90, h: 36, s: 2, name: ['', 'Queue', 'Event stream'], sub: ['', 'table in Postgres', 'Kafka'], d: [null,
     { terms: ['asynchronous jobs'], t: 'An AI answer takes seconds. It waits here, so nobody\'s checkout waits with it.', a: 'Kafka or another separate system. A table in Postgres handles this load and is one thing less to run', b: 'The queue\'s traffic slows down the shop\'s own queries, or several systems need the same messages.' },
     { terms: ['event streaming', 'replay'], t: 'Every order and click is stored as an event. Workers, search and reports each read at their own pace, and can read again after a mistake.', a: 'a simple job queue such as RabbitMQ or SQS. It is easier to run, but a message is gone once one reader has handled it', b: 'Only the workers read from it. Then a simple job queue does the same for less effort.' },
   ] },
-  { id: 'worker', x: 405, y: 440, w: 58, h: 52, s: 2, name: 'Workers', sub: ['', 'AI, email', 'urgent first'], d: { terms: ['idempotency', 'dead-letter queue'], t: 'Take jobs from the queue and retry failures. Every job is safe to run twice, and one that keeps failing is set aside for a person to look at.', a: 'doing the work inside the request, where a closed tab loses it', b: 'Answers must stream live to the screen. Then the app calls the model directly.' } },
-  { id: 'harness', x: 505, y: 440, w: 52, h: 56, s: 1, name: 'AI harness', sub: ['in the app', 'enforces rules', 'enforces rules'], d: [
+  { id: 'worker', x: 405, y: 475, w: 58, h: 52, s: 2, name: 'Workers', sub: ['', 'AI, email', 'urgent first'], d: { terms: ['idempotency', 'dead-letter queue'], t: 'Take jobs from the queue and retry failures. Every job is safe to run twice, and one that keeps failing is set aside for a person to look at.', a: 'doing the work inside the request, where a closed tab loses it', b: 'Answers must stream live to the screen. Then the app calls the model directly.' } },
+  { id: 'harness', x: 505, y: 475, w: 52, h: 56, s: 1, name: 'AI harness', sub: ['in the app', 'enforces rules', 'enforces rules'], d: [
     { terms: ['tool permissions', 'human approval', 'prompt injection'], t: 'The code around the model. The model can only ask for an action. This code checks the request against your rules, then runs it or refuses. It sees only the orders of the customer it is talking to, and a refund waits for a person.', a: 'writing the rules into the prompt, where a clever message can talk the model out of them', b: 'The assistant only answers questions and cannot act. Then checking what goes in and out is enough.' },
     { terms: ['policy as code', 'least privilege', 'audit log'], t: 'Runs inside the workers. The rules are code with tests: which actions each assistant may take, up to what amount, and when a person has to approve. Every decision is logged, and a task that runs in circles is stopped.', a: 'every AI feature checking for itself, where one forgotten check is enough', b: 'People approve almost everything unchanged. Then the limit for asking them goes up.' },
     { terms: ['policy as code', 'least privilege', 'staged rollout'], t: 'One set of rules for all assistants, with versions. A changed rule is first tested against past cases, then switched on for a few customers, then for all.', a: 'changing a rule for everyone at once', b: 'Several teams build their own assistants. Then the rules become a service that all of them ask.' },
   ] },
-  { id: 'gateway', x: 605, y: 440, w: 52, h: 56, s: 2, name: 'AI gateway', sub: ['', 'budget, logs', 'limits, fallback'], d: [null,
+  { id: 'gateway', x: 605, y: 475, w: 52, h: 56, s: 2, name: 'AI gateway', sub: ['', 'budget, logs', 'limits, fallback'], d: [null,
     { terms: ['spending limits', 'data redaction', 'tracing'], t: 'One door to all AI models. It holds the keys, caps the spending, removes personal data that the model does not need, and logs what each call cost. The harness decides what the AI may do; the gateway decides what may reach the model.', a: 'keys, limits and logs spread over chat, search and email', b: 'Only one feature uses a model. Then a small module in the app is enough.' },
     { terms: ['circuit breaker', 'fallback', 'spending limits'], t: 'Still one door, now with spending limits per customer, and a second provider that takes over when the first is down.', a: 'one provider, whose outage is then your outage', b: 'The second provider fails the same test cases. Then a clear "try again later" is better than a wrong answer.' },
   ] },
-  { id: 'model', x: 705, y: 440, w: 58, h: 56, s: 1, name: 'AI model', sub: ['rented', 'rented', 'two providers'], d: { terms: ['evals'], t: 'Rented by use. Test cases check the quality, so changing the model is a decision and not a gamble.', a: 'hosting your own model, which needs costly hardware and someone to run it', b: 'Data must not leave your systems, or steady volume makes renting dearer.' } },
-  { id: 'obs', x: 130, y: 440, w: 200, h: 64, s: 1, name: 'Monitoring', sub: ['errors reach your inbox', 'one trace per request', 'alerts before customers notice'], d: { terms: ['observability', 'tracing'], t: 'Present at every size. Without it, each next step is a guess.', a: 'adding it after the first outage', b: 'Nothing. I would only change how much of it you pay for.' } },
+  { id: 'model', x: 705, y: 475, w: 58, h: 56, s: 1, name: 'AI model', sub: ['rented', 'rented', 'two providers'], d: { terms: ['evals'], t: 'Rented by use. Test cases check the quality, so changing the model is a decision and not a gamble.', a: 'hosting your own model, which needs costly hardware and someone to run it', b: 'Data must not leave your systems, or steady volume makes renting dearer.' } },
+  { id: 'obs', x: 130, y: 475, w: 200, h: 64, s: 1, name: 'Monitoring', sub: ['errors reach your inbox', 'one trace per request', 'alerts before customers notice'], d: { terms: ['observability', 'tracing'], t: 'Present at every size. Without it, each next step is a guess.', a: 'adding it after the first outage', b: 'Nothing. I would only change how much of it you pay for.' } },
 ];
+
+// One task from start to end. `who` is the lane it is drawn in; neighbours have to be in lanes
+// next to each other (ai, code, person), because src/components/AgentRun.astro joins them.
+export const run = {
+  title: 'When AI does the work',
+  text: 'A customer writes: "My kettle arrived broken, I want my money back." The AI handles the case, but it never touches the money itself.',
+  who: { ai: 'AI', code: 'Your code', person: 'Your team' },
+  steps: [
+    { who: 'code', at: '0 s', title: 'Gathers the facts', text: 'The order, the payment and your refund rules. Nothing about other customers.', term: 'context engineering' },
+    { who: 'ai', at: '3 s', title: 'Suggests a refund', text: 'It reads the message and asks for one action: refund €89.', term: 'tool calling' },
+    { who: 'code', at: '3 s', title: 'Checks your rules', text: 'Up to €50 goes through at once. This one needs a person.', term: 'policy as code' },
+    { who: 'person', at: '2 days later', title: 'Says yes', text: 'The task sleeps until then, and survives every update and crash.', term: 'durable execution' },
+    { who: 'code', at: '+ 1 s', title: 'Pays the money back', text: 'Exactly once, even if this step has to run again.', term: 'idempotency' },
+    { who: 'ai', at: '+ 4 s', title: 'Writes the reply', text: 'In plain words, from what really happened.', term: 'grounding' },
+    { who: 'code', at: 'nightly', title: 'Checks the quality', text: 'Cases are scored separately. Bad ones become new tests.', term: 'evals' },
+  ],
+  not: { title: "When I wouldn't use AI", text: 'If the same input always has to give the same result, normal code is cheaper, faster and easier to test. Here, only two of the seven steps use AI.' },
+} as const;
 
 export const workTitle = 'From real systems';
 export const workText = 'One decision, one process and one product.';

@@ -13,9 +13,10 @@ const edges: { p: string; s: number; u?: number; k?: 'ai' | 'copy' }[] = [
   { p: 'M401 158C436 158 420 230 448 230H564', s: 2, u: 2 }, { p: 'M401 158C432 158 420 230 448 230', s: 3 }, { p: 'M401 302C432 302 420 230 448 230', s: 3 },
   { p: 'M401 216C440 206 408 75 448 75', s: 1, u: 1 }, { p: 'M401 146C436 142 412 75 448 75', s: 2 },
   { p: 'M636 218C664 214 652 140 676 140', s: 2, u: 2, k: 'copy' },
-  { p: 'M365 386V440H475', s: 1, u: 1, k: 'ai' }, { p: 'M365 386C365 408 300 394 300 418', s: 2 }, { p: 'M349 440H372', s: 2 }, { p: 'M438 440H475', s: 2, k: 'ai' },
-  { p: 'M535 440H672', s: 1, u: 1, k: 'ai' }, { p: 'M535 440H575', s: 2, k: 'ai' }, { p: 'M635 440H672', s: 2, k: 'ai' },
-  { p: 'M505 408V348H548V230H564', s: 1, u: 2 }, { p: 'M505 408V348H548V230H556', s: 3 },
+  { p: 'M365 386V475H475', s: 1, u: 1, k: 'ai' }, { p: 'M365 386C365 430 300 412 300 453', s: 2 }, { p: 'M349 475H372', s: 2 }, { p: 'M438 475H475', s: 2, k: 'ai' },
+  { p: 'M535 475H672', s: 1, u: 1, k: 'ai' }, { p: 'M535 475H575', s: 2, k: 'ai' }, { p: 'M635 475H672', s: 2, k: 'ai' },
+  { p: 'M505 439V414', s: 1, k: 'ai' }, { p: 'M405 336H469', s: 1 },
+  { p: 'M541 336H548V230H564', s: 1, u: 2 }, { p: 'M541 336H548V230H556', s: 3 },
 ];
 const TALL = ['server', 'shards']; // stacks, which phones show as one
 // A list in the copy holds one entry per size.
@@ -48,7 +49,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
       const live = edges.filter((e) => e.s <= size && size <= (e.u ?? 3));
       return (
         <div class={`board s s${size}`} role="group" aria-label={`Parts at ${st.users} users`}>
-          <svg class="lines" viewBox="0 30 760 490" aria-hidden="true">
+          <svg class="lines" viewBox="0 30 760 525" aria-hidden="true">
             {parts.filter((n) => n.s > size && !n.replaces).map((n) => <rect class="ghost" x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="7" />)}
             {live.map((e) => <path class:list={['edge', e.k]} d={e.p} />)}
             {live.map((e, j) => <circle class:list={['packet', e.k]} r="3.4" style={`offset-path: path('${e.p}'); animation-delay: ${(-(j * 0.7) % 3.2).toFixed(1)}s`} />)}
@@ -155,7 +156,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
     /* The parts sit on the drawing: 1 unit of the 760 wide drawing is 100cqi / 760. */
     .system { container-type: inline-size; }
     .board { display: block; }
-    .lines { display: block; width: 100%; aspect-ratio: 760 / 490; overflow: visible; }
+    .lines { display: block; width: 100%; aspect-ratio: 760 / 525; overflow: visible; }
     .node, .node:has(+ :popover-open) { background: none; border: 0; }
     .node { position: absolute; display: block; padding: 0; left: calc((var(--x) - var(--w) / 2) / 7.6 * 1cqi); top: calc((var(--y) - var(--h) / 2 - 30) / 7.6 * 1cqi); width: calc(var(--w) / 7.6 * 1cqi); height: calc(var(--h) / 7.6 * 1cqi); }
     .node::before { content: ''; position: absolute; inset: -8px; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 10px; background: linear-gradient(#2b3352, #1a2033); box-shadow: 0 3px 8px rgb(5 8 18 / 0.45); transition: border-color 0.2s var(--ease); }
