@@ -73,11 +73,10 @@ export const sizes = {
   instead: 'Instead of',
   change: "I'd change this when",
 };
-// `pick` is the part that is explained first.
 export const stages = [
-  { users: '100', pick: 'db', lead: 'One server, one database.', body: 'Cheap to run and quick to change. At this size you are still finding out what people want, so speed of change matters most.', skip: ['a second server', 'a queue', 'a cache server', 'an AI gateway', 'microservices', 'Kubernetes'] },
-  { users: '10,000', pick: 'lb', lead: 'Now an outage costs you money.', body: 'So everything the checkout needs exists twice, slow AI work moves out of its way, and both servers share one cache.', skip: ['sharding', 'Kafka', 'microservices', 'a second region'] },
-  { users: '10 million', pick: 'shards', lead: 'Now one database is not enough.', body: 'So the data is split, servers come and go with the load, and changes travel as events. The app is still one codebase.', skip: ['microservices', 'a second region', 'training your own model'] },
+  { users: '100', lead: 'One server, one database.', body: 'Cheap to run and quick to change. At this size you are still finding out what people want, so speed of change matters most.', skip: ['a second server', 'a queue', 'a cache server', 'an AI gateway', 'microservices', 'Kubernetes'] },
+  { users: '10,000', lead: 'Now an outage costs you money.', body: 'So everything the checkout needs exists twice, slow AI work moves out of its way, and both servers share one cache.', skip: ['sharding', 'Kafka', 'microservices', 'a second region'] },
+  { users: '10 million', lead: 'Now one database is not enough.', body: 'So the data is split, servers come and go with the load, and changes travel as events. The app is still one codebase.', skip: ['microservices', 'a second region', 'training your own model'] },
 ];
 // x, y: centre in the drawing, w, h: size of the picture (src/components/PartIcon.astro). s: the
 // size (1 to 3) a part first appears at. t: what it does, a: the option not taken, b: what would

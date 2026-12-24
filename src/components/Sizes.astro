@@ -1,6 +1,6 @@
 ---
-// One product at three sizes. Every size is drawn in full; the radio buttons pick which one shows
-// and which part is explained, in CSS, so all of it works without a script.
+// One product at three sizes. Every size is drawn in full and radio buttons pick which one shows.
+// Each part opens its explanation as a native popover. All of it works without a script.
 import PartIcon from './PartIcon.astro';
 import { sizes, stages, parts, type Part } from '../data/site';
 
@@ -47,8 +47,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
       const size = i + 1;
       const live = edges.filter((e) => e.s <= size && size <= (e.u ?? 3));
       return (
-        <fieldset class={`board s s${size}`}>
-          <legend class="sr">{`Parts at ${st.users} users`}</legend>
+        <div class={`board s s${size}`} role="group" aria-label={`Parts at ${st.users} users`}>
           <svg class="lines" viewBox="0 30 760 490" aria-hidden="true">
             {parts.filter((n) => n.s > size && !n.replaces).map((n) => <rect class="ghost" x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="7" />)}
             {live.map((e) => <path class:list={['edge', e.k]} d={e.p} />)}
@@ -56,15 +55,16 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
           </svg>
           {parts.filter((n) => n.s <= size && size <= (n.u ?? 3)).map((n) => {
             const d = why(n, size);
+            const id = `why-${size}-${n.id}`;
             return (
               <div class="part">
-                <label class:list={['node', { full: n.id === 'obs', 'is-new': size > 1 && n.s === size }]} style={`--x: ${n.x}; --y: ${n.y}; --w: ${n.w}; --h: ${n.h}`}>
-                  <input type="radio" name={`part-${size}`} checked={n.id === st.pick} />
+                <button type="button" popovertarget={id} class:list={['node', { full: n.id === 'obs', 'is-new': size > 1 && n.s === size }]} style={`--x: ${n.x}; --y: ${n.y}; --w: ${n.w}; --h: ${n.h}; anchor-name: --${id}`}>
                   <span class:list={['pic', { wide: TALL.includes(n.id) }]}><PartIcon id={n.id} w={n.w} h={n.h} count={size} /></span>
                   {TALL.includes(n.id) && <span class="pic narrow"><PartIcon id={n.id} w={n.w} h={n.h} count={size} single /></span>}
                   <span class="text"><b>{at(n.name, size)}</b><small>{n.sub[size - 1]}</small></span>
-                </label>
-                <div class="why">
+                </button>
+                <div class="why" id={id} popover style={`position-anchor: --${id}`}>
+                  <button type="button" class="close" popovertarget={id} popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button>
                   <h3>{at(n.name, size)}</h3>
                   <p>{d.t}</p>
                   {d.terms && <ul class="tags">{d.terms.map((t) => <li>{t}</li>)}</ul>}
@@ -76,7 +76,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
               </div>
             );
           })}
-        </fieldset>
+        </div>
       );
     })}
   </div>
@@ -101,11 +101,10 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
 
   .system { padding: 16px; min-width: 0; }
   .hint { margin: 0 0 14px; font-weight: 500; }
-  .board { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .board { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 10px; }
   .lines { display: none; }
   .part { display: contents; }
-  .node { position: relative; display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.55rem 0.75rem; line-height: 1.3; cursor: pointer; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 7px; background: linear-gradient(#2b3352, #1a2033); transition: border-color 0.3s var(--ease); }
-  .node input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .node { position: relative; display: flex; font: inherit; color: inherit; text-align: left; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.55rem 0.75rem; line-height: 1.3; cursor: pointer; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 7px; background: linear-gradient(#2b3352, #1a2033); transition: border-color 0.3s var(--ease); }
   .node b { display: block; font-size: 0.9375rem; font-weight: 500; }
   .node small { display: block; font-size: 0.8125rem; color: var(--muted); }
   .pic { flex: none; width: 2.5rem; height: 2.5rem; }
@@ -113,12 +112,17 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   .full .pic { width: 7.5rem; }
   .text { min-width: 0; }
   .node:hover { border-color: var(--fg); }
-  .node:has(:checked) { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
-  .node:has(:checked) small { color: #c9d1ea; }
-  .node:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .node.full, .why { grid-column: 1 / -1; }
-  .why { padding: 0.4rem 0 1rem; }
-  .part:not(:has(:checked)) .why { display: none; }
+  .node:has(+ :popover-open) { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
+  .node:has(+ :popover-open) small { color: #c9d1ea; }
+  .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .node.full { grid-column: 1 / -1; }
+  .why { position: fixed; inset: auto 0 0; width: auto; max-width: none; max-height: 80dvh; margin: 0; padding: 1.25rem 1.25rem 1.75rem; overflow: auto; color: var(--fg); background: #222943; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 14px 14px 0 0; box-shadow: 0 12px 40px rgb(5 8 18 / 0.6); transition: opacity 0.2s var(--ease), translate 0.2s var(--ease); }
+  .why::backdrop { background: rgb(5 8 18 / 0.5); }
+  @starting-style { .why:popover-open { opacity: 0; translate: 0 12px; } }
+  .why h3 { padding-right: 2.5rem; }
+  .close { position: absolute; top: 0.6rem; right: 0.6rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--muted); background: none; border: 0; border-radius: 7px; cursor: pointer; }
+  .close:hover { color: var(--fg); }
+  .close svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .why p { margin-top: 0.25rem; max-width: 62ch; }
   .why .tags { margin-top: 0.75rem; }
   .why dl { display: grid; gap: 0.8rem 2rem; margin-top: 0.9rem; font-size: 0.9375rem; line-height: 1.5; }
@@ -134,28 +138,32 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   @keyframes run { 0% { offset-distance: 0%; opacity: 0; } 6%, 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
   .is-new { animation: arrive 0.7s var(--ease) both; }
   @keyframes arrive { from { opacity: 0; scale: 0.8; } }
-  @media (prefers-reduced-motion: reduce) { .packet { display: none; } .is-new { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .packet { display: none; } .is-new { animation: none; } .why { transition: none; } }
 
-  @media (min-width: 640px) { .why dl { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 900px) {
     .system { padding: 22px; }
     /* The parts sit on the drawing: 1 unit of the 760 wide drawing is 100cqi / 760. */
     .system { container-type: inline-size; }
     .board { display: block; }
     .lines { display: block; width: 100%; aspect-ratio: 760 / 490; overflow: visible; }
-    .node, .node:has(:checked) { background: none; border: 0; }
+    .node, .node:has(+ :popover-open) { background: none; border: 0; }
     .node { position: absolute; display: block; padding: 0; left: calc((var(--x) - var(--w) / 2) / 7.6 * 1cqi); top: calc((var(--y) - var(--h) / 2 - 30) / 7.6 * 1cqi); width: calc(var(--w) / 7.6 * 1cqi); height: calc(var(--h) / 7.6 * 1cqi); }
     .node::before { content: ''; position: absolute; inset: -8px; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 10px; background: linear-gradient(#2b3352, #1a2033); box-shadow: 0 3px 8px rgb(5 8 18 / 0.45); transition: border-color 0.2s var(--ease); }
     .node:hover::before { border-color: var(--fg); }
     .node:hover b { text-decoration: underline; text-underline-offset: 3px; }
-    .node:has(:checked)::before { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
-    .node:has(:focus-visible) { outline-offset: 10px; border-radius: 4px; }
+    .node:has(+ :popover-open)::before { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
+    .node:focus-visible { outline-offset: 10px; border-radius: 4px; }
     .pic, .pic.wide, .full .pic { position: relative; display: block; width: 100%; height: 100%; }
     .pic.narrow { display: none; }
     .text { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50%; text-align: center; white-space: nowrap; line-height: 1.25; }
     .node b { font-size: 0.875rem; }
     .node small { font-size: 0.75rem; }
-    .why { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--rule); min-height: 16rem; }
+    /* Beside the part it explains. Browsers without anchor positioning show it in the middle of the screen. */
+    .why { inset: 0; width: 23rem; height: fit-content; margin: auto; padding: 1.1rem 1.25rem 1.25rem; border-radius: 10px; }
+    .why::backdrop { background: none; }
+    @supports (position-area: right) {
+      .why { inset: auto; margin: 0 16px; max-height: calc(100dvh - 2rem); position-area: right span-bottom; position-try-fallbacks: right span-top, left span-bottom, left span-top, right, left; }
+    }
   }
   @media (min-width: 1380px) { .sizes { grid-template-columns: minmax(300px, 25rem) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 5.5rem 7rem; align-items: start; } }
 </style>
