@@ -68,6 +68,7 @@ export const sizes = {
   title: 'Now build only what you need',
   text: 'You just saw everything a product can have. Most need far less at the start. Here is one product, a shop with an AI assistant, at three sizes.',
   unit: 'Users',
+  hint: 'Select any part to see why it is there.',
   skipTitle: 'Left out on purpose',
   instead: 'Instead of',
   change: "I'd change this when",

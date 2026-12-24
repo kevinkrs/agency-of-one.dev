@@ -42,6 +42,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
     ))}
   </div>
   <div class="system lit" data-tone="card">
+    <p class="hint">{sizes.hint}</p>
     {stages.map((st, i) => {
       const size = i + 1;
       const live = edges.filter((e) => e.s <= size && size <= (e.u ?? 3));
@@ -99,6 +100,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   .intro .s { margin-top: 1.75rem; }
 
   .system { padding: 16px; min-width: 0; }
+  .hint { margin: 0 0 14px; font-weight: 500; }
   .board { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
   .lines { display: none; }
   .part { display: contents; }
@@ -143,9 +145,10 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
     .lines { display: block; width: 100%; aspect-ratio: 760 / 490; overflow: visible; }
     .node, .node:has(:checked) { background: none; border: 0; }
     .node { position: absolute; display: block; padding: 0; left: calc((var(--x) - var(--w) / 2) / 7.6 * 1cqi); top: calc((var(--y) - var(--h) / 2 - 30) / 7.6 * 1cqi); width: calc(var(--w) / 7.6 * 1cqi); height: calc(var(--h) / 7.6 * 1cqi); }
-    .node::before { content: ''; position: absolute; inset: -8px; border: 1px solid transparent; border-radius: 10px; transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
-    .node:hover::before { border-color: var(--edge); }
-    .node:has(:checked)::before { border-color: var(--accent); background: rgb(111 140 255 / 0.2); }
+    .node::before { content: ''; position: absolute; inset: -8px; border: 1px solid var(--edge); border-top-color: #97a3cc; border-radius: 10px; background: linear-gradient(#2b3352, #1a2033); box-shadow: 0 3px 8px rgb(5 8 18 / 0.45); transition: border-color 0.2s var(--ease); }
+    .node:hover::before { border-color: var(--fg); }
+    .node:hover b { text-decoration: underline; text-underline-offset: 3px; }
+    .node:has(:checked)::before { border-color: var(--accent); background: linear-gradient(#3a4a8c, #253060); }
     .node:has(:focus-visible) { outline-offset: 10px; border-radius: 4px; }
     .pic, .pic.wide, .full .pic { position: relative; display: block; width: 100%; height: 100%; }
     .pic.narrow { display: none; }
