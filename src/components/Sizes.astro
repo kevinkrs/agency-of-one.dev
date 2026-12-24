@@ -9,14 +9,15 @@ const edges: { p: string; s: number; u?: number; k?: 'ai' | 'copy' }[] = [
   { p: 'M45 198V146', s: 2 }, { p: 'M81 230H122', s: 1 },
   { p: 'M178 230H329', s: 1, u: 1 }, { p: 'M178 230H219', s: 2 },
   { p: 'M281 230H329', s: 2 }, { p: 'M281 230C312 230 298 158 329 158', s: 2 }, { p: 'M281 230C312 230 298 302 329 302', s: 3 },
-  { p: 'M401 230H564', s: 1, u: 2 }, { p: 'M401 230H448', s: 3 }, { p: 'M512 230H564', s: 3 },
+  { p: 'M401 230H564', s: 1, u: 2 }, { p: 'M401 230H448', s: 3 }, { p: 'M512 230H556', s: 3 }, ...[134, 198, 262, 326].map((y) => ({ p: `M556 230C586 230 576 ${y} 606 ${y}`, s: 3 })),
   { p: 'M401 158C436 158 420 230 448 230H564', s: 2, u: 2 }, { p: 'M401 158C432 158 420 230 448 230', s: 3 }, { p: 'M401 302C432 302 420 230 448 230', s: 3 },
   { p: 'M401 216C440 206 408 75 448 75', s: 1, u: 1 }, { p: 'M401 146C436 142 412 75 448 75', s: 2 },
-  { p: 'M636 218C664 214 652 140 676 140', s: 2, k: 'copy' }, { p: 'M636 242C658 246 642 320 662 320', s: 3, k: 'copy' },
+  { p: 'M636 218C664 214 652 140 676 140', s: 2, u: 2, k: 'copy' },
   { p: 'M365 386V440H672', s: 1, u: 1, k: 'ai' }, { p: 'M365 386V418', s: 2 }, { p: 'M414 440H467', s: 2 },
   { p: 'M533 440H672', s: 2, u: 2, k: 'ai' }, { p: 'M533 440H570', s: 3, k: 'ai' }, { p: 'M630 440H672', s: 3, k: 'ai' },
-  { p: 'M500 410V348H548V230H564', s: 2 },
+  { p: 'M500 410V348H548V230H564', s: 2, u: 2 }, { p: 'M500 410V348H548V230H556', s: 3 },
 ];
+const TALL = ['server', 'shards']; // stacks, which phones show as one
 // A list in the copy holds one entry per size.
 const at = <T,>(v: T | T[], size: number) => (Array.isArray(v) ? v[size - 1] : v);
 const why = (n: Part, size: number) => (Array.isArray(n.d) ? n.d[size - 1]! : n.d);
@@ -48,23 +49,24 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
         <fieldset class={`board s s${size}`}>
           <legend class="sr">{`Parts at ${st.users} users`}</legend>
           <svg class="lines" viewBox="0 30 760 490" aria-hidden="true">
-            {parts.filter((n) => n.s > size).map((n) => <rect class="ghost" x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="7" />)}
+            {parts.filter((n) => n.s > size && !n.replaces).map((n) => <rect class="ghost" x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx="7" />)}
             {live.map((e) => <path class:list={['edge', e.k]} d={e.p} />)}
             {live.map((e, j) => <circle class:list={['packet', e.k]} r="3.4" style={`offset-path: path('${e.p}'); animation-delay: ${(-(j * 0.7) % 3.2).toFixed(1)}s`} />)}
           </svg>
-          {parts.filter((n) => n.s <= size).map((n) => {
+          {parts.filter((n) => n.s <= size && size <= (n.u ?? 3)).map((n) => {
             const d = why(n, size);
             return (
               <div class="part">
                 <label class:list={['node', { full: n.id === 'obs', 'is-new': size > 1 && n.s === size }]} style={`--x: ${n.x}; --y: ${n.y}; --w: ${n.w}; --h: ${n.h}`}>
                   <input type="radio" name={`part-${size}`} checked={n.id === st.pick} />
-                  <span class:list={['pic', { wide: n.id === 'server' }]}><PartIcon id={n.id} w={n.w} h={n.h} count={size} /></span>
-                  {n.id === 'server' && <span class="pic narrow"><PartIcon id={n.id} w={n.w} h={n.h} count={size} single /></span>}
+                  <span class:list={['pic', { wide: TALL.includes(n.id) }]}><PartIcon id={n.id} w={n.w} h={n.h} count={size} /></span>
+                  {TALL.includes(n.id) && <span class="pic narrow"><PartIcon id={n.id} w={n.w} h={n.h} count={size} single /></span>}
                   <span class="text"><b>{at(n.name, size)}</b><small>{n.sub[size - 1]}</small></span>
                 </label>
                 <div class="why">
                   <h3>{at(n.name, size)}</h3>
                   <p>{d.t}</p>
+                  {d.terms && <ul class="tags">{d.terms.map((t) => <li>{t}</li>)}</ul>}
                   <dl>
                     <div><dt>{sizes.instead}</dt><dd>{sentence(d.a)}</dd></div>
                     <div><dt>{sizes.change}</dt><dd>{d.b}</dd></div>
@@ -116,6 +118,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   .why { padding: 0.4rem 0 1rem; }
   .part:not(:has(:checked)) .why { display: none; }
   .why p { margin-top: 0.25rem; max-width: 62ch; }
+  .why .tags { margin-top: 0.75rem; }
   .why dl { display: grid; gap: 0.8rem 2rem; margin-top: 0.9rem; font-size: 0.9375rem; line-height: 1.5; }
   .why dt { font-weight: 500; }
   .why dd { color: var(--muted); }
@@ -149,7 +152,7 @@ const sentence = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}.`;
     .text { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50%; text-align: center; white-space: nowrap; line-height: 1.25; }
     .node b { font-size: 0.875rem; }
     .node small { font-size: 0.75rem; }
-    .why { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--rule); min-height: 12.5rem; }
+    .why { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--rule); min-height: 16rem; }
   }
   @media (min-width: 1380px) { .sizes { grid-template-columns: minmax(300px, 25rem) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 5.5rem 7rem; align-items: start; } }
 </style>

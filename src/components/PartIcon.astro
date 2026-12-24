@@ -31,10 +31,16 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
     </g>
   ))}
   {id === 'cache' && <><path class="body" d={cylinder(1, 1, 54, 48)} /><path class="bolt" d="M30 18l-9 13h6l-2 11 10-14h-6z" /></>}
-  {id === 'pool' && <><rect class="body" x="1" y="1" width="54" height="58" rx="5" /><path class="request" d="M8 12c14 0 14 13 24 13M8 24c10 0 14 3 24 3M8 36c10 0 14-3 24-3M8 48c14 0 14-13 24-13M32 26h15M32 34h15" /></>}
+  {id === 'router' && <><rect class="body" x="1" y="1" width="54" height="58" rx="5" /><path class="thin" d="M9 9h38" />{[20, 30, 40, 50].map((y) => <><path class="request" d={`M9 ${y}h24M29.5 ${y - 3}l3.5 3-3.5 3`} /><circle class="hot" cx="44" cy={y} r="3" /></>)}</>}
   {id === 'db' && <><path class="body" d={cylinder(1, 1, 62, 70, 9)} /><path class="open" d="M1 28a31 9 0 0 0 62 0M1 46a31 9 0 0 0 62 0" /><path class="thin" d="M14 29h14M14 47h20M14 63h12" /></>}
   {id === 'standby' && <><path class="body" d={cylinder(1, 1, 48, 54)} /><path class="open" d="M1 28a24 7 0 0 0 48 0" /><path class="copy" d="M17 43a8 5 0 0 1 14-3M31 36v4h-4" /></>}
-  {id === 'replica' && [40, 20, 0].map((x) => <><path class="body" d={cylinder(x + 1, 1, 36, 50, 5)} /><path class="open" d={`M${x + 1} 26a18 5 0 0 0 36 0`} /></>)}
+  {id === 'shards' && (single ? [0] : [0, 1, 2, 3]).map((i) => (
+    <g transform={`translate(0 ${i * 64 + (single ? 4 : 0)})`}>
+      <path class="body" d={cylinder(56, 9, 33, 42, 5)} /><path class="copy" d="M66 33a7 5 0 0 1 12-3M78 26v4h-4" />
+      <path class="body" d={cylinder(1, 1, 50, 50, 6)} /><path class="open" d="M1 20a25 6 0 0 0 50 0" />
+      <text x="26" y="41">{i + 1}</text>
+    </g>
+  ))}
   {id === 'queue' && <><rect class="body" x="1" y="1" width="88" height="34" rx="6" />{[8, 28, 48, 68].map((x) => <path class="open" d={`M${x} 12h14v12h-14zM${x} 12l7 6 7-6`} />)}</>}
   {id === 'worker' && <><rect class="body" x="1" y="1" width="56" height="50" rx="5" /><circle class="teeth" cx="29" cy="26" r="13.5" /><circle class="open" cx="29" cy="26" r="11" /><circle class="open" cx="29" cy="26" r="4" /></>}
   {id === 'gateway' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
@@ -63,6 +69,7 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   .icon .hot { fill: var(--accent); }
   .icon .ok { fill: var(--ok); }
   .icon .spark { fill: var(--ai); }
+  .icon text { fill: #e8ebf5; stroke: none; font-size: 13px; font-weight: 500; text-anchor: middle; }
   .icon .bolt { fill: #e8ebf5; }
   .bar { stroke: #e8ebf5; stroke-width: 6; }
   .stripes { stroke: var(--err); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 4 4; }
