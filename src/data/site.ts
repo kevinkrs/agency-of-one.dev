@@ -13,6 +13,8 @@ export const hero = {
   title: 'Products are complex.',
   sub: 'Skip finding out yourself.',
   who: "I'm Kevin, a software engineer specialising in architecture and AI engineering. I move products forward, quickly and reliably.",
+  skip: 'Go straight to',
+  skipLinks: [{ label: 'System design', href: '#sizes' }, { label: 'Case studies', href: '#work' }],
   cue: 'Scroll to take one apart',
 };
 

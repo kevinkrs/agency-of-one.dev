@@ -69,6 +69,11 @@ function init() {
   let mx = 0, my = 0;
   const touch = matchMedia('(pointer: coarse)').matches;
   let shown: number | undefined, last = 0;
+  // On touch the body scrolls. On Back, browsers restore the position of the page instead, so do it here.
+  if (touch) {
+    history.scrollRestoration = 'manual';
+    addEventListener('popstate', () => { if (!location.hash) document.body.scrollTo(0, 0); });
+  }
   addEventListener('pointermove', (e) => {
     mx = e.clientX / innerWidth - 0.5;
     my = e.clientY / innerHeight - 0.5;

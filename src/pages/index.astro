@@ -34,6 +34,7 @@ const stops = layers.length + 2;
         <div class="links">
           {links.map((l) => <a href={l.href}>{l.label}</a>)}
         </div>
+        <p class="skip"><span>{hero.skip}</span> {hero.skipLinks.map((l) => <a href={l.href}>{l.label}</a>)}</p>
         <p class="cue">{hero.cue}</p>
       </section>
 
@@ -119,6 +120,10 @@ const stops = layers.length + 2;
   .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 2.25rem; font-size: 1.25rem; font-weight: 500; }
   .links a:first-child { color: var(--accent-text); }
   .links.big { margin-top: 1.5rem; font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
+  .skip { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 1.25rem; max-width: none; font-size: 1rem; }
+  .skip a { padding-block: 0.4rem; margin-block: -0.4rem; color: var(--fg); }
+  .skip a:hover { color: var(--accent-text); }
+  @media (max-width: 480px) { .skip span { display: none; } }
   .cue { display: none; }
   /* After the flight: a normal page on the same deep ground. The first glow carries on from the
      bottom of the stage, so there is no seam. */
@@ -149,7 +154,7 @@ const stops = layers.length + 2;
   }
   :global(.js-flight) .flight { position: relative; height: calc(var(--stops) * 100svh); --oy: -19svh; }
   :global(.js-flight) .snap { display: block; position: absolute; top: calc(var(--at) * 100svh); height: 1px; width: 1px; scroll-snap-align: start; }
-  :global(.js-flight) .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; color: var(--fg); transition: color 0.5s var(--ease);
+  :global(.js-flight) .stage { position: sticky; top: 0; height: 100svh; overflow: clip; color: var(--fg); transition: color 0.5s var(--ease);
     /* --d (0..1) comes from flight.ts: the paper darkens into a deep ground with two soft glows
        and a dot grid, the further the camera is inside the stack. */
     background:
@@ -180,6 +185,13 @@ const stops = layers.length + 2;
   :global(.js-flight) .cue::before { content: ''; width: 1.5px; height: 2.25rem; background: var(--accent); transform-origin: top; animation: drop 1.8s var(--ease) infinite; }
   @keyframes drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
+
+  /* Low screens: the opening text has to fit between the edges. */
+  @media (max-height: 720px) {
+    .hero .mark { margin-bottom: 1.25rem; }
+    .hero .links, :global(.js-flight) .hero .cue { margin-top: 1.25rem; }
+  }
+  @media (max-height: 600px) { :global(.js-flight) .hero .cue { display: none; } }
 
   @media (min-width: 900px) {
     .flight { --p: min(60svh, 40vw); }
