@@ -31,7 +31,7 @@ One person has been through the whole cycle (idea, prototype, product in product
 
 ## Capabilities and Constraints
 
-- The home page starts with a flight: the visitor scrolls through one product layer by layer: interface, auth, server, ML models, cloud, and insights (events and tracing). After it, the same product is drawn at three sizes (100, 10,000 and 10 million users), then one refund shows how AI, code and a person share the work, followed by short previews of real systems.
+- The home page starts with a flight: the visitor scrolls through one product layer by layer: interface, auth, server, ML models, cloud, and insights (events and tracing). After it, the same product is drawn at three sizes (100, 10,000 and 10 million users), followed by short previews of real systems.
 - Detailed cases get their own page under /work/. Clients stay anonymous unless Kevin says otherwise. (Decided by Kevin on 2026-12-23.)
 - English only.
 - Ends with a call to action: mailto to kevin@agency-of-one.dev, a LinkedIn link, and a link to kevinkrs.com as CV/Vita.
