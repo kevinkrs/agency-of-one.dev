@@ -1,0 +1,62 @@
+---
+// The traffic through the system: every dot is a request, and the situations show what each part is
+// there for. Without the script the bands stay as a plain diagram.
+import PartIcon from './PartIcon.astro';
+import Monitor from './Monitor.astro';
+import { parts } from '../data/site';
+import { down, line, places, route, store, type Flow } from '../scripts/system';
+interface Props { size: number }
+const { size } = Astro.props;
+const here = parts.filter((p) => p.s <= size && size <= (p.u ?? 3) && p.id !== 'obs');
+const width = [5, 13, 24][size - 1]!;
+const bands: { flow: string; d: string }[] = [];
+const join = (flow: string, ids: string[]) => ids.slice(1).forEach((id, i) => {
+  for (const a of places(ids[i]!, size)) for (const b of places(id, size)) {
+    const d = line([a, b]);
+    if (!bands.some((x) => x.d === d)) bands.push({ flow, d });
+  }
+});
+for (const f of ['browse', 'order', 'ask'] as Flow[]) join(f, route(f, size));
+join('ask', ['harness', 'actions']);
+join('browse', ['server', store(size)[0]!]);
+if (size > 1) join('browse', ['user', 'cdn']);
+if (size === 2) join('order', ['db', 'standby']);
+---
+<div class="traffic" data-traffic={size}>
+  <svg viewBox="0 0 1200 640">
+    {bands.map((b) => <path class={`band ${b.flow}`} d={b.d} stroke-width={width} />)}
+    <Monitor x={39} y={462} />
+  </svg>
+  <canvas></canvas>
+  <svg viewBox="0 0 1200 640">
+    {here.flatMap((p) => places(p.id, size).map(([x, y], i) => {
+      const small = p.id === 'model' && size === 3;
+      const w = small ? 56 : 72, h = w, k = small ? 36 : 50;
+      return (
+        <g class:list={['spot', { [`fails-${p.id}`]: (p.id === 'server' || p.id === 'model') && i === down(p.id, size) }]}>
+          <rect class="tile" x={x - w / 2} y={y - h / 2} width={w} height={h} rx="13" />
+          <svg class="art" x={x - k / 2} y={y - k / 2} width={k} height={k}><PartIcon id={p.id} w={p.w} h={p.h} count={size} nth={i} /></svg>
+          <path class="cross" d={`M${x - 11} ${y - 11}l22 22m0-22l-22 22`} />
+        </g>
+      );
+    }))}
+  </svg>
+</div>
+<script>
+  import '../scripts/traffic.ts';
+</script>
+
+<style>
+  .traffic { position: relative; height: 100%; }
+  .traffic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .band { fill: none; opacity: 0.22; }
+  .browse { stroke: var(--browse); } .order { stroke: var(--order); } .ask { stroke: var(--ask); }
+  .tile { fill: #1a2140; stroke: #5b689e; stroke-width: 1.4; transition: fill 0.3s var(--ease), stroke 0.3s var(--ease); }
+  .cross { fill: none; stroke: var(--err); stroke-width: 4; stroke-linecap: round; opacity: 0; }
+  :global(.sizes:has([value='server']:checked)) .fails-server .tile,
+  :global(.sizes:has([value='model']:checked)) .fails-model .tile { fill: #3a1626; stroke: var(--err); stroke-dasharray: 5 5; }
+  :global(.sizes:has([value='server']:checked)) .fails-server .art,
+  :global(.sizes:has([value='model']:checked)) .fails-model .art { opacity: 0.18; }
+  :global(.sizes:has([value='server']:checked)) .fails-server .cross,
+  :global(.sizes:has([value='model']:checked)) .fails-model .cross { opacity: 1; }
+</style>

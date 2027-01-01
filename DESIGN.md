@@ -172,7 +172,7 @@ A neutral paper palette with one blue, a blue-black deep palette with a lighter 
 
 **The Depth Rule.** The ground is one continuous value `--d` from 0 (paper) to 1 (deepest), written by the camera. The base colour is `color-mix(in oklab, paper-bg, deep-ground d)`, and the dot grid (white at up to 9%, 30px pitch) and both glows scale with the same `--d`. The tone flips from `paper` to `deep` when `--d` passes 0.45, and the browser theme colour follows.
 
-**The Meaning Only Rule.** A status colour is used only where the drawing states that thing: a check that passed, a counter filling, a 403, a model working, a row being read. Blue stays the request and the active control. No status colour is ever a layer's identity or an ornament.
+**The Meaning Only Rule.** A status colour is used only where the drawing states that thing: a check that passed, a counter filling, a 403, a model working, a row being read. Blue stays the request and the active control. No status colour is ever a layer's identity or an ornament. One exception: in the drawing at three sizes (`src/components/Sizes.astro`) the colour says which journey a request is on: blue browsing, amber an order, violet a question to the AI, coral blocked. A legend under the drawing names them.
 
 ## Typography
 
