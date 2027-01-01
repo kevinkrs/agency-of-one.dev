@@ -1,7 +1,7 @@
-// The routes data takes through the system, shared by the drawings and the traffic animation.
+// The routes data takes through the system, shared by the drawing and the traffic animation.
 export type Flow = 'browse' | 'order' | 'ask';
 export type Mode = 'normal' | 'bots' | 'server' | 'model';
-export type Point = [number, number];
+type Point = [number, number];
 
 /** The parts one journey passes at a size (1 to 3), in order. */
 export function route(flow: Flow, size: number): string[] {
@@ -11,20 +11,6 @@ export function route(flow: Flow, size: number): string[] {
   return [...start, ...(size > 1 ? ['queue', 'worker'] : []), 'harness', ...(size > 1 ? ['gateway'] : []), 'model'];
 }
 export const store = (size: number) => (size === 3 ? ['router', 'shards'] : ['db']);
-
-/** An SVG path through the points with rounded corners. */
-export function rounded(points: Point[], r = 14): string {
-  return points.map(([x, y], i) => {
-    const prev = points[i - 1], next = points[i + 1];
-    if (!prev) return `M${x} ${y}`;
-    if (!next) return `L${x} ${y}`;
-    const toward = ([a, b]: Point) => {
-      const len = Math.hypot(a - x, b - y) || 1, k = Math.min(r, len / 2) / len;
-      return `${+(x + (a - x) * k).toFixed(1)} ${+(y + (b - y) * k).toFixed(1)}`;
-    };
-    return `L${toward(prev)}Q${x} ${y} ${toward(next)}`;
-  }).join('');
-}
 
 /** Where the parts of the traffic drawing sit. Parts that exist more than once have several places. */
 export const places = (id: string, size: number): Point[] => ({
@@ -36,31 +22,37 @@ export const places = (id: string, size: number): Point[] => ({
   model: size === 3 ? [[1110, 500], [1110, 575]] : [[1110, 535]],
 } as Record<string, Point[]>)[id]!;
 
+/** The monitoring panel in the drawing. */
+export const panel = { x: 39, y: 462, w: 320, h: 116 };
+
+/** How many requests are drawn: half on a narrow drawing, twice as many in an attack, where every second one is a bot. */
+export const crowd = (size: number, narrow: boolean, mode: Mode) => Math.round([45, 260, 900][size - 1]! * (narrow ? 0.5 : 1)) * (mode === 'bots' ? 2 : 1);
+
 /** The place that is out of order when a server or a model host fails. */
 export const down = (id: string, size: number) => (id === 'server' && size > 1 ? 1 : 0);
 
-export type Trip = { kind: Flow | 'bot'; stops: { id: string; slot: number }[]; end: 'ok' | 'error' | 'wait' };
+export type Trip = { kind: Flow | 'blocked'; stops: { id: string; slot: number }[]; end: 'ok' | 'error' | 'wait' };
 
-/** One request, following the scenario. `rnd` returns 0 to 1. */
-export function trip(size: number, mode: Mode, rnd: () => number = Math.random): Trip {
+/** One request in a situation. `bot`: it comes from the script that attacks. */
+export function trip(size: number, mode: Mode, bot = mode === 'bots' && Math.random() < 0.5): Trip {
   const pick = (id: string) => {
     let slots = places(id, size).map((_, i) => i);
     if (slots.length > 1 && (id === mode)) slots = slots.filter((i) => i !== down(id, size));
     else if (id === 'model') slots = [0];
-    return { id, slot: slots[Math.min(slots.length - 1, Math.floor(rnd() * slots.length))]! };
+    return { id, slot: slots[Math.floor(Math.random() * slots.length)]! };
   };
-  if (mode === 'bots' && rnd() < 0.5) {
-    const through = size === 1 && rnd() < 0.25;
-    return { kind: 'bot', stops: ['user', 'limit', ...(through ? ['server'] : [])].map(pick), end: 'error' };
+  if (bot) {
+    const through = size === 1 && Math.random() < 0.25;
+    return { kind: 'blocked', stops: ['user', 'limit', ...(through ? ['server'] : [])].map(pick), end: through ? 'ok' : 'error' };
   }
-  const r = rnd();
+  const r = Math.random();
   const kind: Flow = r < 0.6 ? 'browse' : r < 0.82 ? 'order' : 'ask';
   let ids = route(kind, size), end: Trip['end'] = 'ok';
   if (kind === 'browse') {
-    if (size > 1 && rnd() < 0.35) ids = ['user', 'cdn'];
-    else if (rnd() < 0.2) ids = [...ids.slice(0, -1), ...store(size)];
+    if (size > 1 && Math.random() < 0.35) ids = ['user', 'cdn'];
+    else if (Math.random() < 0.2) ids = [...ids.slice(0, -1), ...store(size)];
   }
-  if (kind === 'ask' && mode !== 'model' && rnd() < 0.3) ids = [...ids.slice(0, ids.indexOf('harness') + 1), 'actions', ...store(size)];
+  if (kind === 'ask' && mode !== 'model' && Math.random() < 0.3) ids = [...ids.slice(0, ids.indexOf('harness') + 1), 'actions', ...store(size)];
   if (size === 2 && ids.at(-1) === 'db' && kind !== 'browse') ids = [...ids, 'standby'];
   if (mode === 'server' && size === 1) { ids = ids.slice(0, ids.indexOf('server') + 1); end = 'error'; }
   if (mode === 'model' && kind === 'ask' && size === 1) end = 'error';

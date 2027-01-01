@@ -136,7 +136,7 @@ export const parts: Part[] = [
     { terms: ['evals'], t: 'Rented by use. Test cases check the quality, so changing the model is a decision and not a gamble.', a: 'hosting your own model, which needs costly hardware and someone to run it', b: 'Data must not leave your systems, or steady volume makes renting dearer.' },
     { terms: ['self-hosting', 'fine-tuning', 'evals', 'failover'], t: 'Small models of your own do the frequent, narrow jobs, such as sorting messages or search. A large rented model takes the hard cases, and the same model is ready at a second host as a failsafe.', a: 'one large rented model for everything, which is slow and expensive for simple jobs', b: 'Your own models stand idle for much of the day. Then renting by use costs less than the hardware and the people who run it.' },
   ] },
-  { id: 'obs', w: 200, h: 64, s: 1, name: 'Monitoring', sub: ['errors reach your inbox', 'one trace per request', 'alerts before customers notice'], d: { terms: ['observability', 'tracing'], t: 'Present at every size. Without it, each next step is a guess.', a: 'adding it after the first outage', b: 'Nothing. I would only change how much of it you pay for.' } },
+  { id: 'obs', w: 64, h: 50, s: 1, name: 'Monitoring', sub: ['errors reach your inbox', 'one trace per request', 'alerts before customers notice'], d: { terms: ['observability', 'tracing'], t: 'Present at every size. Without it, each next step is a guess.', a: 'adding it after the first outage', b: 'Nothing. I would only change how much of it you pay for.' } },
 ];
 
 // What travels through the drawing. The id is also the colour (src/components/Sizes.astro).
@@ -151,7 +151,7 @@ export const monitor = { fine: 'All fine', alert: 'Alert sent' };
 export const scenarios = [
   { id: 'normal', label: 'Normal day', text: ['A few requests at a time. One server handles all of it.', 'Requests spread over two servers. AI questions wait their turn in the queue.', 'Many servers share the load, and the data is split by customer.'] },
   { id: 'bots', label: 'Bot attack', text: ['The app stops the script at the login and at the AI. Its other requests still reach your one server.', 'The limiter turns the script away before it reaches a server.', 'All servers count together, so the script cannot start again at the next one.'] },
-  { id: 'server', label: 'Server fails', text: ['The shop is down until the server is back. At 100 users you may be able to live with that.', 'The load balancer sends everyone to the other server. Nobody is logged out.', 'The other servers take over while a new one starts.'] },
+  { id: 'server', label: 'Server fails', text: ['The shop is down until the server is back. At 100 users you may be able to live with that.', 'The load balancer sends everyone to the other server. Nobody is logged out.', 'The other servers take over its requests.'] },
   { id: 'model', label: 'AI fails', text: ['The assistant stops answering. The shop keeps selling.', 'Questions wait in the queue until the model is back. The shop keeps selling.', 'The gateway sends the work to the same model at a second host.'] },
 ];
 

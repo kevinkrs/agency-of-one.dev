@@ -5,9 +5,6 @@ interface Props { id: string; w: number; h: number; count: number; nth?: number 
 const { id, w, h, count, nth = 0 } = Astro.props;
 
 const people = [[[22, 21], [42, 21]], [[32, 5], [12, 38], [32, 38], [52, 38]], [[12, 5], [52, 5], [2, 21], [62, 21]]].slice(0, count).flat();
-// Each line on the monitoring panel is one 52 wide pattern drawn twice, so it can run without a seam.
-const ok = 'l8-6 8 4 9-12 8 9 8-5 11 10';
-const err = 'h10l2-26 2 26h14l2-12 2 12h20';
 const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   `M${x} ${y + r}a${cw / 2} ${r} 0 0 1 ${cw} 0v${ch - 2 * r}a${cw / 2} ${r} 0 0 1 ${-cw} 0zM${x} ${y + r}a${cw / 2} ${r} 0 0 0 ${cw} 0`;
 ---
@@ -46,12 +43,7 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   {id === 'harness' && <><path class="body" d="M26 1.5 50 10v18c0 14-11 22-24 26.5C13 50 2 42 2 28V10z" /><path class="ai" d="M17 28l7 7 12-14" /></>}
   {id === 'model' && count === 3 && <><path class="open" d="M28 1v5M37 1v5M46 1v5M53 15h4M53 23h4M53 31h4M1 26h4M1 34h4M1 42h4M13 51v4M22 51v4M31 51v4" /><rect class="body" x="20" y="6" width="33" height="33" rx="4" /><rect class="body" x="5" y="18" width="33" height="33" rx="4" /><path class="spark" d="M21.5 24c1.2 7 3.2 9 10 10.5-6.8 1.2-8.8 3.2-10 10.5-1.2-7.3-3.2-9.3-10-10.5 6.8-1.5 8.8-3.5 10-10.5z" /></>}
   {id === 'model' && count < 3 && <><path class="open" d="M18 1v7M29 1v7M40 1v7M18 48v7M29 48v7M40 48v7M1 17h7M1 28h7M1 39h7M50 17h7M50 28h7M50 39h7" /><rect class="body" x="8" y="8" width="42" height="40" rx="5" /><path class="spark" d="M29 15c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13z" /></>}
-  {id === 'obs' && (
-    <><rect class="body" x="1" y="1" width="198" height="62" rx="6" /><path class="thin" d="M67 8v48M133 8v48" />
-    <svg x="8" width="52" height="64"><path class="okline feed" d={`M0 38${ok.repeat(2)}`} /></svg>
-    {[14, 22, 18, 30, 26, 36, 24].map((b, i) => <rect class="hot level" x={75 + i * 7.5} y={54 - b} width="5" height={b} rx="1" style={`animation-delay: ${-((i * 1.3) % 2.8).toFixed(1)}s`} />)}
-    <svg x="141" width="52" height="64"><path class="errline feed" d={`M0 48${err.repeat(2)}`} /></svg></>
-  )}
+  {id === 'obs' && <><rect class="body" x="1" y="1" width="62" height="48" rx="6" /><path class="request" d="M9 30h10l5-15 9 22 6-13h16" /></>}
 </svg>
 
 <style>
@@ -74,12 +66,4 @@ const cylinder = (x: number, y: number, cw: number, ch: number, r = 7) =>
   .icon .bolt { fill: #e8ebf5; }
   .bar { stroke: #e8ebf5; stroke-width: 6; }
   .stripes { stroke: var(--err); stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 4 4; }
-  .okline { stroke: var(--ok); }
-  .errline { stroke: var(--err); }
-  .feed { animation: feed 6s linear infinite; }
-  .errline.feed { animation-duration: 9s; }
-  .level { transform-box: fill-box; transform-origin: bottom; animation: level 1.4s ease-in-out infinite alternate; }
-  @keyframes feed { to { transform: translateX(-52px); } }
-  @keyframes level { from { transform: scaleY(0.55); } }
-  @media (prefers-reduced-motion: reduce) { .feed, .level { animation: none; } }
 </style>
