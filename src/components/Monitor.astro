@@ -1,0 +1,43 @@
+---
+// The monitoring panel, 320 by 116: one line per journey. Without a script the lines run as a loop;
+// src/scripts/traffic.ts replaces them with what it measures.
+import { flows, monitor } from '../data/site';
+import { panel } from '../scripts/system';
+const { x, y, w, h } = panel;
+const step = 20, tall = 13;
+const wave = [0.5, 0.62, 0.48, 0.7, 0.58, 0.82, 0.6, 0.72, 0.5, 0.66];
+---
+<svg class="monitor" x={x} y={y} width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+  <rect class="case" x="1" y="1" width="318" height="114" rx="13" />
+  <g class="fine"><circle cx="20" cy="18" r="4" /><text x="31" y="22">{monitor.fine}</text></g>
+  <g class="alert"><circle cx="20" cy="18" r="4" /><text x="31" y="22">{monitor.alert}</text></g>
+  {flows.map((r, i) => {
+    const pts = Array.from({ length: 21 }, (_, k) => `${k * 20} ${(tall * (1 - (r.id === 'blocked' ? 0 : wave[(k + i * 3) % 10]!))).toFixed(1)}`).join('L');
+    const top = 31 + i * step;
+    return (
+      <g style={`--c: var(--${r.id})`}>
+        <text x="16" y={top + tall - 2}>{r.label}</text>
+        <path class="base" d={`M104 ${top + tall}H304`} />
+        <svg x="104" y={top - 2} width="200" height={tall + 3} viewBox={`0 -2 200 ${tall + 3}`} data-line={r.id} data-tall={tall}>
+          <g class="loop"><path class="area" d={`M0 ${tall}L${pts}V${tall}Z`} /><path class="line" d={`M${pts}`} /></g>
+        </svg>
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .monitor { stroke-linejoin: round; stroke-linecap: round; }
+  .case { fill: var(--tile); stroke: var(--tile-edge); stroke-width: 1.4; transition: stroke 0.3s var(--ease); }
+  text { fill: var(--soft); stroke: none; font-size: 12px; font-weight: 500; }
+  .fine circle { fill: var(--ok); } .alert circle { fill: var(--err); } .alert text { fill: var(--err); }
+  circle { stroke: none; }
+  .base { fill: none; stroke: var(--hair); stroke-width: 1; }
+  .line { fill: none; stroke: var(--c); stroke-width: 1.8; }
+  .area { fill: var(--c); stroke: none; opacity: 0.2; }
+  .loop { animation: loop 12s linear infinite; }
+  @keyframes loop { to { transform: translateX(-200px); } }
+  :global(.sizes:not(:has([value='normal']:checked))) .case { stroke: var(--err); }
+  @media (max-width: 899px) { text { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .loop { animation: none; } }
+</style>
