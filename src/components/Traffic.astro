@@ -33,7 +33,7 @@ if (size === 2) join('order', ['db', 'standby']);
       const small = p.id === 'model' && size === 3;
       const w = small ? 56 : 72, k = small ? 36 : 50;
       return (
-        <g class:list={['spot', { [`fails-${p.id}`]: (p.id === 'server' || p.id === 'model') && i === down(p.id, size) }]}>
+        <g class:list={[{ [`fails-${p.id}`]: (p.id === 'server' || p.id === 'model') && i === down(p.id, size) }]}>
           <rect class="tile" x={x - w / 2} y={y - w / 2} width={w} height={w} rx="13" />
           <svg class="art" x={x - k / 2} y={y - k / 2} width={k} height={k}><PartIcon id={p.id} w={p.w} h={p.h} count={size} nth={i} /></svg>
           <path class="cross" d={`M${x - 11} ${y - 11}l22 22m0-22l-22 22`} />

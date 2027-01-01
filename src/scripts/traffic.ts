@@ -97,7 +97,7 @@ document.querySelectorAll<HTMLElement>('[data-traffic]').forEach((root) => {
       else {
         const bot = d.trip.kind === 'blocked';
         if (!d.hold && (d.trip.end === 'ok') !== bot) for (const m of meters) if (m.kind === d.trip.kind) m.done++;
-        if (d.trip.end === 'ok' || (d.hold += dt / (d.trip.end === 'wait' ? 6 : 0.7)) > 1) dots[i] = make(false, bot && mode === 'bots');
+        if (d.trip.end === 'ok' || (d.hold += dt / (d.trip.end === 'wait' ? 6 : 0.7)) > 1) dots[i] = make(false, bot);
       }
     });
     measure(dt);
@@ -131,7 +131,7 @@ document.querySelectorAll<HTMLElement>('[data-traffic]').forEach((root) => {
     draw();
   }).observe(root);
   // A hidden size has no box, so this also stops the two that are not shown.
-  new IntersectionObserver(([e]) => { seen = e!.isIntersecting; start(); }).observe(root);
+  new IntersectionObserver((changes) => { seen = changes.at(-1)!.isIntersecting; start(); }).observe(root);
   section.addEventListener('change', (e) => {
     if ((e.target as HTMLInputElement).name !== 'mode' || !dots.length) return;
     mode = chosen(); fill(); if (still.matches) warm(); draw(); plot();
